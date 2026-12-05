@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node build-config.js"
+    "build": "node build-config.js && next build"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1"

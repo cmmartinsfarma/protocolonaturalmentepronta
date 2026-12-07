@@ -16,10 +16,6 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/linktree/style.css">
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body>
@@ -27,7 +23,7 @@
   <div id="arvore">
 
     <div id="logo">
-      <img id="logo-img" draggable="false" src="/linktree/fotocarol.png" alt="Dra. Carolina Martins">
+      <img id="logo-img" draggable="false" src="/linktree/fotocarol.webp" alt="Dra. Carolina Martins">
       <br>
       <p class="logo-handle"><b id="handle"></b></p>
       <p class="logo-subtitle" id="logo-subtitle">Farmacêutica Esteta · CRF 125.459</p>
@@ -39,8 +35,8 @@
         <!-- Slider de imagens (só aparece se houver slides na Sheet2) -->
         <div class="slider-container" id="slider-container" style="display:none;">
           <div class="slider" id="slider"></div>
-          <button class="slider-prev" onclick="prevSlide()">❮</button>
-          <button class="slider-next" onclick="nextSlide()">❯</button>
+          <button class="slider-prev" type="button" onclick="prevSlide()" aria-label="Imagem anterior">❮</button>
+          <button class="slider-next" type="button" onclick="nextSlide()" aria-label="Próxima imagem">❯</button>
         </div>
 
         <!-- Modal de imagem em tela cheia -->
@@ -81,7 +77,7 @@
     </main>
 
     <footer class="footer">
-      <img class="footer__brand-img" src="/linktree/Prancheta 24_1.png" alt="Dra. Carolina Martins" />
+      <img class="footer__brand-img" src="/linktree/assinatura.png" alt="Dra. Carolina Martins" />
       <p class="footer__sub">Ribeirão Preto &amp; São Joaquim da Barra</p>
     </footer>
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /q/originkit/
+
+Sitemap: https://dracarolinamartins.com/sitemap.xml

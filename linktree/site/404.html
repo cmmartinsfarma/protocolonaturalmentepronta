@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página não encontrada | Dra. Carolina Martins</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #F1F2F0;
+      --ink: #1F1B18;
+      --ink-soft: #5E5953;
+      --accent: #8C2B31;
+      --rose: #C9B6B0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .wrap {
+      max-width: 560px;
+      text-align: center;
+    }
+    .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(6rem, 20vw, 10rem);
+      line-height: 1;
+      color: var(--rose);
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin: 8px 0 16px;
+    }
+    p {
+      color: var(--ink-soft);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    a.cta {
+      display: inline-block;
+      padding: 14px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform .2s, box-shadow .2s;
+    }
+    a.cta--primary { background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(140, 43, 49, .28); }
+    a.cta--ghost { background: transparent; color: var(--ink); border: 1px solid var(--rose); }
+    a.cta:hover { transform: translateY(-2px); }
+    .logo { margin-top: 40px; }
+    .logo img { height: 48px; width: auto; opacity: .85; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="num">404</div>
+    <h1>Esta página não foi encontrada.</h1>
+    <p>O endereço pode ter mudado ou não existe mais. Volte para a página inicial ou fale com a clínica pelo WhatsApp.</p>
+    <div class="actions">
+      <a class="cta cta--primary" href="/">Voltar ao início</a>
+      <a class="cta cta--ghost" href="https://wa.me/5516992133717?text=Ol%C3%A1%2C%20Dra.%20Carolina%21%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20uma%20avalia%C3%A7%C3%A3o." target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </div>
+    <div class="logo">
+      <img src="assets/logo.png" alt="Dra. Carolina Martins, farmacêutica esteta">
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# ============================================================================
+# Dra. Carolina Martins — dracarolinamartins.com
+# Raiz do site: esta pasta (linktree/site). Aplica-se a Apache e LiteSpeed
+# (Hostinger hPanel usa LiteSpeed, que lê .htaccess normalmente).
+# ============================================================================
+
+# --- Diretório raiz ----------------------------------------------------------
+Options -Indexes
+DirectoryIndex index.html
+
+# --- HTTPS + domínio canônico (sem www) -------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Força HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Remove www (redireciona www.dracarolinamartins.com -> dracarolinamartins.com)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- Página de erro ---------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- Bloqueia acesso web a arquivos de documentação/build -------------------
+# README.md em qualquer subpasta, fontes .tsx, scripts .mjs e o originkit do /q
+<IfModule mod_rewrite.c>
+  RewriteRule (^|/)README\.md$ - [F,L]
+  RewriteRule \.tsx$ - [F,L]
+  RewriteRule \.mjs$ - [F,L]
+  RewriteRule ^q/originkit(/|$) - [F,L]
+</IfModule>
+
+# --- Headers de segurança ---------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), interest-cohort=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://docs.google.com https://lh3.googleusercontent.com; media-src 'self' data: blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# --- Compressão -------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE image/svg+xml application/xml
+</IfModule>
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+  AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
+# --- Cache ------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # HTML, manifest e service worker: sempre validar
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/manifest+json "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
+
+  # Assets estáticos e mídia: cache longo
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Service worker e manifest nunca em cache (para atualizar o app)
+  <FilesMatch "sw\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "manifest\.webmanifest$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Assets versionados: imutáveis
+  <FilesMatch "\.(png|jpe?g|webp|svg|mp4|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

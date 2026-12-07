@@ -1,11 +1,13 @@
 /* Quebra-Nozes 2026 — cache mínimo da lembrança */
-const CACHE = "qn-2026-v10";
+const CACHE = "qn-2026-v11";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/carolina.webp",
-  "./assets/logo.png?v=2",
+  "./assets/logo.png",
+  "./assets/liberte-dance-studio.png",
+  "./assets/nutcracker-ultra.webp",
   "./assets/icon-180.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png"
@@ -33,6 +35,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Só grava no cache respostas válidas e do próprio domínio, para nunca
+// cachear páginas de erro (404/500) ou respostas opacas.
+function isCacheable(response) {
+  return !!response && response.ok && response.type === "basic";
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -45,8 +53,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+          if (isCacheable(response)) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+          }
           return response;
         })
         .catch(() => caches.match("./index.html"))
@@ -59,8 +69,10 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(request, copy));
+        if (isCacheable(response)) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+        }
         return response;
       });
     })

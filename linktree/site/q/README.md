@@ -4,7 +4,7 @@ Primeira versão da página que abre quando o chaveiro é aproximado do celular.
 
 ## Prévia
 
-A página é publicada em `linktree/site/q/` (projeto Vercel `dracarolinamartins`).
+A página é publicada em `linktree/site/q/` (domínio `dracarolinamartins.com`, na Hostinger).
 Para pré-visualizar, sirva a pasta `linktree/site`:
 
 ```powershell
@@ -118,8 +118,8 @@ O mobile é a superfície principal (toque NFC). A página prioriza:
 
 ## Chaveiro
 
-- **URL de produção:** `https://dracarolinamartins.vercel.app/q`
-- **URL para gravar nas 200 tags:** `https://dracarolinamartins.vercel.app/q` (39 caracteres)
+- **URL de produção:** `https://dracarolinamartins.com/q`
+- **URL para gravar nas 200 tags:** `https://dracarolinamartins.com/q` (32 caracteres)
 - Funciona com ou sem barra no final; o `<base href="/q/">` resolve os assets nos dois casos.
 - Uma URL para todas as tags; não precisa de slug por unidade.
 - Grave com NFC Tools depois que o domínio estiver no ar.
@@ -127,15 +127,13 @@ O mobile é a superfície principal (toque NFC). A página prioriza:
 
 ## Deploy
 
-A página é estática e funciona em qualquer host. Em Vercel, o diretório `q/` vira `/q/`.
+A página é estática e funciona em qualquer host. Na Hostinger, o document root do
+domínio aponta para `linktree/site`, então o diretório `q/` vira `/q/`.
 O `<base href="/q/">` faz `/q` e `/q/` funcionarem igual; não precisa mexer em `trailingSlash`.
 
 O PWA (instalar na tela inicial) exige HTTPS. Em `localhost` o service worker também funciona.
 
 ## Analytics
 
-O script da Vercel Analytics está incluído (`/_vercel/insights/script.js`).
-Eventos: `cta_coupon`, `cta_sticky`, `cta_footer`, `add_home_shortcuts`, `share_page`,
-`shortcut_add`, `shortcut_edit`, `shortcut_open`, `shortcut_delete`,
-`backup_export`, `backup_import`.
-Fora da Vercel, o script simplesmente não carrega e nada quebra.
+Sem script de analytics por ora (o da Vercel foi removido para a Hostinger).
+Os eventos locais continuam registrados em memória, mas não são enviados a nenhum serviço.

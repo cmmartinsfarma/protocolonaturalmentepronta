@@ -1,6 +1,21 @@
 // Comparador antes/depois: arraste (ou use as setas do teclado) para revelar.
+// Também aplica o recorte (pos/zoom) definido em videos.js às fotos de resultado.
 (function () {
   'use strict';
+
+  function applyMedia(el, pos, zoom) {
+    pos = pos || '50% 50%';
+    zoom = parseFloat(zoom) || 1;
+    el.style.objectPosition = pos;
+    el.style.transformOrigin = pos;
+    el.style.transform = zoom !== 1 ? 'scale(' + zoom + ')' : '';
+  }
+
+  var cfg = window.VIDEOS || {};
+  (cfg.resultados || []).forEach(function (item) {
+    var el = document.querySelector('.ba img[data-res="' + item.id + '"]');
+    if (el) applyMedia(el, item.pos, item.zoom);
+  });
 
   function init(ba) {
     var handle = ba.querySelector('.ba__handle');

@@ -59,17 +59,17 @@
       v.removeAttribute('autoplay');
     });
   } else if ('IntersectionObserver' in window) {
-    /* As etapas do plano tocam quando entram na tela e pausam ao sair. */
-    var stepVideos = document.querySelectorAll('.method__media video');
-    if (stepVideos.length) {
-      var stepIO = new IntersectionObserver(function (entries) {
+    /* Todos os vídeos tocam ao entrar na tela e pausam ao sair. */
+    var allVideos = document.querySelectorAll('video');
+    if (allVideos.length) {
+      var videoIO = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           var v = entry.target;
           if (entry.isIntersecting) v.play().catch(function () {});
           else v.pause();
         });
       }, { threshold: 0.2 });
-      Array.prototype.forEach.call(stepVideos, function (v) { stepIO.observe(v); });
+      Array.prototype.forEach.call(allVideos, function (v) { videoIO.observe(v); });
     }
   }
 
@@ -88,32 +88,40 @@
     } else {
       var onScreen = true;
       var lastState = '';
+      var portraitRaf = 0;
       var io = new IntersectionObserver(function (entries) {
         onScreen = entries[0].isIntersecting;
+        queuePortrait();
       }, { rootMargin: '250px 0px' });
       io.observe(portrait);
 
-      var tick = function () {
-        if (onScreen && !document.hidden) {
-          var p = parseFloat(getComputedStyle(portrait).getPropertyValue('--sc-p')) || 0;
-          var r1 = clamp01((p - 0.04) / 0.30);
-          var r2 = clamp01((p - 0.30) / 0.32);
-          var r3 = clamp01((p - 0.58) / 0.34);
+      var updatePortrait = function () {
+        portraitRaf = 0;
+        if (!onScreen || document.hidden) return;
+        var p = parseFloat(getComputedStyle(portrait).getPropertyValue('--sc-p')) || 0;
+        var r1 = clamp01((p - 0.04) / 0.30);
+        var r2 = clamp01((p - 0.30) / 0.32);
+        var r3 = clamp01((p - 0.58) / 0.34);
 
-          portraitStage.style.setProperty('--r1', r1.toFixed(3));
-          portraitStage.style.setProperty('--r2', r2.toFixed(3));
-          portraitStage.style.setProperty('--r3', r3.toFixed(3));
-          portraitStage.style.setProperty('--reveal', r3.toFixed(3));
+        portraitStage.style.setProperty('--r1', r1.toFixed(3));
+        portraitStage.style.setProperty('--r2', r2.toFixed(3));
+        portraitStage.style.setProperty('--r3', r3.toFixed(3));
+        portraitStage.style.setProperty('--reveal', r3.toFixed(3));
 
-          var state = r1.toFixed(2) + '|' + r2.toFixed(2) + '|' + r3.toFixed(2);
-          if (state !== lastState) {
-            portraitStage.setAttribute('data-sc-verify-state', state);
-            lastState = state;
-          }
+        var state = r1.toFixed(2) + '|' + r2.toFixed(2) + '|' + r3.toFixed(2);
+        if (state !== lastState) {
+          portraitStage.setAttribute('data-sc-verify-state', state);
+          lastState = state;
         }
-        requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+
+      var queuePortrait = function () {
+        if (!portraitRaf) portraitRaf = requestAnimationFrame(updatePortrait);
+      };
+
+      window.addEventListener('scroll', queuePortrait, { passive: true });
+      window.addEventListener('resize', queuePortrait);
+      updatePortrait();
     }
   }
 

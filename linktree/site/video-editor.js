@@ -8,6 +8,11 @@
 (function () {
   'use strict';
 
+  // Ferramenta apenas de desenvolvimento. Em produção o editor não carrega,
+  // então o painel de ?edit nunca aparece para o público.
+  var HOST = (location.hostname || '').toLowerCase();
+  if (HOST !== 'localhost' && HOST !== '127.0.0.1') return;
+
   var cfg = window.VIDEOS || {};
 
   function applyMedia(el, pos, zoom) {
@@ -17,12 +22,6 @@
     el.style.transformOrigin = pos;
     el.style.transform = zoom !== 1 ? 'scale(' + zoom + ')' : '';
   }
-
-  // A configuração das fotos de resultados vale em qualquer página.
-  (cfg.resultados || []).forEach(function (item) {
-    var el = document.querySelector('.ba img[data-res="' + item.id + '"]');
-    if (el) applyMedia(el, item.pos, item.zoom);
-  });
 
   if (!/[\?&]edit/.test(location.search)) return;
 

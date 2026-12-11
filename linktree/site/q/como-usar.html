@@ -323,32 +323,64 @@
       transform: translateY(-1px);
     }
 
-    /* Solução de problemas */
+    /* Fallback: "Não deu certo?" */
     .trouble {
-      margin: 20px 0 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      margin: 18px 0 0;
     }
 
     .trouble summary {
       display: flex;
       align-items: center;
-      min-height: 44px;
-      padding: 8px 2px;
+      justify-content: center;
+      min-height: 56px;
+      padding: 0 20px;
+      border: 1px solid var(--oxblood);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--oxblood);
+      font-family: var(--sans);
       font-size: .78rem;
       font-weight: 600;
-      letter-spacing: .08em;
+      letter-spacing: .1em;
       text-transform: uppercase;
-      color: var(--ink-soft);
+      list-style: none;
       cursor: pointer;
+      transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
     }
 
-    .trouble[open] summary {
-      color: var(--ink);
+    .trouble summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .trouble summary:hover {
+      background: color-mix(in oklab, var(--oxblood) 6%, transparent);
+    }
+
+    .trouble[open] summary,
+    .trouble[open] summary:hover {
+      background: var(--oxblood);
+      border-color: var(--oxblood);
+      color: var(--cream);
+    }
+
+    .trouble__open {
+      display: none;
+    }
+
+    .trouble[open] .trouble__closed {
+      display: none;
+    }
+
+    .trouble[open] .trouble__open {
+      display: inline;
+    }
+
+    .trouble__body {
+      padding: 18px 2px 4px;
     }
 
     .trouble ul {
-      margin: 0 0 14px;
+      margin: 0;
       padding-left: 20px;
       font-size: .86rem;
       line-height: 1.6;
@@ -357,6 +389,24 @@
 
     .trouble li + li {
       margin-top: 5px;
+    }
+
+    .trouble__access {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .trouble__access p {
+      margin: 0 0 12px;
+      font-size: .82rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .trouble__access .cta {
+      margin-top: 0;
     }
 
     /* Plano B */
@@ -448,6 +498,10 @@
       .panel[hidden] {
         display: block !important;
       }
+
+      .trouble summary {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -510,27 +564,33 @@
             Aproximar não basta: encoste.</p>
         </section>
 
-        <a class="cta" id="cta"
-          href="/q?utm_source=nfc&amp;utm_medium=keychain&amp;utm_campaign=quebra-nozes-2026">
-          Ver o presente <span aria-hidden="true">→</span>
-        </a>
-
         <details class="trouble">
-          <summary>Não abriu?</summary>
-          <ul>
-            <li>Confira se o NFC está ligado e se a tela está acesa.</li>
-            <li>Tire a capa, principalmente se for grossa ou tiver metal.</li>
-            <li>Mova o chaveiro devagar pelas costas do celular. A antena varia por modelo.</li>
-            <li>Desative o modo avião e o modo de economia de bateria.</li>
-          </ul>
-        </details>
+          <summary>
+            <span class="trouble__closed">Não deu certo?</span>
+            <span class="trouble__open">Fechar</span>
+          </summary>
+          <div class="trouble__body">
+            <ul>
+              <li>Confira se o NFC está ligado e se a tela está acesa.</li>
+              <li>Tire a capa, principalmente se for grossa ou tiver metal.</li>
+              <li>Mova o chaveiro devagar pelas costas do celular. A antena varia por modelo.</li>
+              <li>Desative o modo avião e o modo de economia de bateria.</li>
+            </ul>
 
-        <div class="fallback">
-          <p>Sem NFC? Abra <a href="https://dracarolinamartins.com/q">dracarolinamartins.com/q</a>
-            ou leia o QR code:</p>
-          <img src="assets/qr-q.svg" width="168" height="168" loading="lazy"
-            alt="QR code para dracarolinamartins.com/q">
-        </div>
+            <div class="trouble__access">
+              <p>Se o chaveiro não abrir, acesse o presente por aqui:</p>
+              <a class="cta" id="cta"
+                href="/q?utm_source=nfc&amp;utm_medium=keychain&amp;utm_campaign=quebra-nozes-2026">
+                Ver o presente <span aria-hidden="true">→</span>
+              </a>
+              <div class="fallback">
+                <p>ou leia o QR code:</p>
+                <img src="assets/qr-q.svg" width="168" height="168" loading="lazy"
+                  alt="QR code para dracarolinamartins.com/q">
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </main>
@@ -610,6 +670,9 @@
       if (details) {
         details.addEventListener("toggle", () => {
           if (details.open) send("open_troubleshooting");
+        });
+        window.addEventListener("beforeprint", () => {
+          details.open = true;
         });
       }
     })();

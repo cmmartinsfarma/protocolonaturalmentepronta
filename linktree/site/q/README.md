@@ -127,7 +127,10 @@ presente. O fluxo fica: **NFC do chaveiro → `/q`** e **QR do papel → `/q/com
   teclado. Sem JavaScript, os dois blocos ficam visíveis e a CTA é um link comum.
 - Ilustrações `assets/nfc-android.webp` e `assets/nfc-iphone.webp` (640 × 360, `lazy`) e
   QR de fallback `assets/qr-q.svg` gerado a partir do CTA com UTM.
-- Solução de problemas em `<details>` (funciona sem JS); impressão mostra os dois painéis.
+- Solução de problemas em `<details>` (funciona sem JS): o botão **“Não deu certo?”**
+  abre a lista e, no fim, o link **“Ver o presente”** e o QR de fallback. A CTA não fica
+  exposta antes disso — quem sabe usar o chaveiro vai direto ao NFC.
+- Impressão abre o bloco automaticamente (`beforeprint`), mostra os dois painéis e esconde o botão.
 - QR do tutorial em `linktree/print/qr-tutorial/`: 30 mm, 33 módulos, correção Q, flocos de
   neve e medalhão. Testado em 20–30 mm, 150/300 dpi, desfoque e JPEG.
 

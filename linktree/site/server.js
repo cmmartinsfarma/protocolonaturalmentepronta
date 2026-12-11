@@ -357,6 +357,7 @@ async function serveGift(req, res, url) {
         path: '/q',
         os: osFromUserAgent(userAgent),
         utm: utmFromSearchParams(url.searchParams),
+        tag: tagFromSearchParams(url.searchParams) || undefined,
       }).catch((error) => console.error('[track] gift_open:', error.message));
     }
   }
@@ -520,6 +521,12 @@ function utmFromSearchParams(params) {
     if (item) out[key] = item.slice(0, 80);
   }
   return out;
+}
+
+// tag-id do chip: aceita "04:A2:B3:...", "04 A2 B3 ..." ou já limpo.
+function tagFromSearchParams(params) {
+  const raw = params.get('t') || '';
+  return raw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 32);
 }
 
 function osFromUserAgent(userAgent) {

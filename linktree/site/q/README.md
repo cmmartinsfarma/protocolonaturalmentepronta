@@ -108,10 +108,11 @@ O mobile é a superfície principal (toque NFC). A página prioriza:
 ## Chaveiro
 
 - **URL de produção:** `https://dracarolinamartins.com/q`
-- **URL para gravar nas 200 tags:** `https://dracarolinamartins.com/q` (32 caracteres)
+- **URL para gravar nas tags:** `https://dracarolinamartins.com/q?utm_source=nfc&t=[tag-id]`
+  (cada chip recebe o próprio UID; ver “Medição sem cookies”).
 - Funciona com ou sem barra no final; o `<base href="/q/">` resolve os assets nos dois casos.
-- Uma URL para todas as tags; não precisa de slug por unidade.
-- Grave com NFC Tools depois que o domínio estiver no ar.
+- A UTM e o `t` são ignorados pelo gate: o cookie e a janela funcionam igual.
+- Grave com NFC Tools (ou app equivalente com variáveis) depois que o domínio estiver no ar.
 - Teste 3 tags em iPhone e Android antes de gravar o lote.
 
 ## Tutorial de uso (`/q/como-usar`)
@@ -152,21 +153,33 @@ abertura do presente (quando grava o cookie), com a UTM da URL.
 
 | Origem | URL | Evento |
 | --- | --- | --- |
-| Chaveiro (NFC) | `/q?utm_source=nfc&utm_medium=chaveiro&utm_campaign=quebra-nozes-2026` | `gift_open` com `utm_source=nfc` |
+| Chaveiro (NFC) | `/q?utm_source=nfc&t=[tag-id]` | `gift_open` com `utm_source=nfc` e `tag` |
 | Ajuda / papel | CTA do tutorial → `/q?utm_source=ajuda&utm_medium=pagina&utm_campaign=…` | `gift_open` com `utm_source=ajuda` |
-| Link digitado/compartilhado | `/q` sem UTM | `gift_open` sem UTM |
+| Link digitado/compartilhado | `/q` sem UTM | `gift_open` sem UTM nem tag |
 
 Assim dá para comparar quem ativou pelo chip com quem precisou do tutorial (`view_instructions`
 e `click_cta`) e quem chegou por fora.
 
-### URL para gravar nas tags
+### URL para gravar nas tags (com tag-id)
+
+O app de gravação aceita variáveis. Use **`tag-id`** (o UID do chip):
 
 ```
-https://dracarolinamartins.com/q?utm_source=nfc&utm_medium=chaveiro&utm_campaign=quebra-nozes-2026
+https://dracarolinamartins.com/q?utm_source=nfc&t=[tag-id]
 ```
 
-99 caracteres — cabe em NTAG213 (144 bytes). Se usar gravação em lote, mantenha exatamente
-esta string para todas as tags; a diferenciação é feita pela UTM, não por tag.
+- `tag-id` é único por chip e **intrínseco**: dá para reler qualquer tag depois e reconhecer
+  qual é, sem depender de um mapa gerado na hora da gravação.
+- O servidor normaliza o valor: aceita `04:A2:B3:…`, `04 A2 B3 …` ou `04A2B3…` e grava em
+  maiúsculas, sem separadores (até 32 caracteres).
+- Com UID de 7 bytes (NTAG213), a URL fica em ~64 caracteres — cabe folgado.
+- **Não use** `Datetime`/`Date`/`Hour` (não são únicos por tag) nem `Generate a UUID` (não é
+  relível do chip depois).
+- **Não use** `tag name` se ele puder conter nome de pessoa: viraria dado pessoal na URL e
+  no log.
+
+O `gift_open` passa a gravar também `tag`, então dá para cruzar a lista de tags gravadas com
+as que realmente abriram o presente.
 
 ## Janela de ativação (obrigatória)
 

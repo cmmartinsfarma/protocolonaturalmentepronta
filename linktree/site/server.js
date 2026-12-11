@@ -91,34 +91,67 @@ const COMPRESSIBLE = new Set([
    config.js (planilha do linktree)
    ============================================================ */
 
-function buildConfigSource() {
+const CONFIG_KEYS = ['SHEET_ID', 'SHEET_LINKS', 'SHEET_CONFIG', 'RANGE_LINKS', 'RANGE_CONFIG'];
+
+function readConfigValues(file) {
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch (_) {
+    return null;
+  }
+  const values = {};
+  for (const key of CONFIG_KEYS) {
+    const match = raw.match(new RegExp(`${key}:\\s*"([^"]*)"`));
+    if (!match) return null;
+    values[key] = match[1];
+  }
+  return values;
+}
+
+function resolveConfigValues() {
   const env = process.env;
+  const current =
+    readConfigValues(path.join(DOCROOT, 'linktree', 'config.js')) ||
+    readConfigValues(path.join(DOCROOT, 'config.js')) ||
+    {};
+  return {
+    // Sem env, preserva o SHEET_ID já versionado (não publica planilha vazia).
+    SHEET_ID: env.SHEET_ID || current.SHEET_ID || '',
+    SHEET_LINKS: env.SHEET_LINKS || current.SHEET_LINKS || 'Sheet1',
+    SHEET_CONFIG: env.SHEET_CONFIG || current.SHEET_CONFIG || 'Sheet2',
+    RANGE_LINKS: env.RANGE_LINKS || current.RANGE_LINKS || 'A:F',
+    RANGE_CONFIG: env.RANGE_CONFIG || current.RANGE_CONFIG || 'A:B',
+  };
+}
+
+function buildConfigSource(values) {
   return `// Arquivo gerado automaticamente por server.js (Hostinger).
 // Configure SHEET_ID nas variáveis de ambiente do app Node.
 const CONFIG = {
-    SHEET_ID: ${JSON.stringify(env.SHEET_ID || '')},
-    SHEET_LINKS: ${JSON.stringify(env.SHEET_LINKS || 'Sheet1')},
-    SHEET_CONFIG: ${JSON.stringify(env.SHEET_CONFIG || 'Sheet2')},
-    RANGE_LINKS: ${JSON.stringify(env.RANGE_LINKS || 'A:F')},
-    RANGE_CONFIG: ${JSON.stringify(env.RANGE_CONFIG || 'A:B')},
+    SHEET_ID: ${JSON.stringify(values.SHEET_ID)},
+    SHEET_LINKS: ${JSON.stringify(values.SHEET_LINKS)},
+    SHEET_CONFIG: ${JSON.stringify(values.SHEET_CONFIG)},
+    RANGE_LINKS: ${JSON.stringify(values.RANGE_LINKS)},
+    RANGE_CONFIG: ${JSON.stringify(values.RANGE_CONFIG)},
 };
 `;
 }
 
 function writeConfigFiles() {
-  const content = buildConfigSource();
+  const values = resolveConfigValues();
   const targets = [
     path.join(DOCROOT, 'config.js'),
     path.join(DOCROOT, 'linktree', 'config.js'),
   ];
-  const hasSheet = Boolean(process.env.SHEET_ID);
   for (const target of targets) {
     try {
+      const current = readConfigValues(target);
+      const same =
+        current && CONFIG_KEYS.every((key) => current[key] === values[key]);
+      if (same) continue; // nada mudou: não mexe no arquivo versionado
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      // Sem SHEET_ID não sobrescreve o placeholder versionado: evita ruído no
-      // git durante o desenvolvimento e mantém o mock do linktree.
-      if (!hasSheet && fs.existsSync(target)) continue;
-      fs.writeFileSync(target, content, 'utf8');
+      fs.writeFileSync(target, buildConfigSource(values), 'utf8');
       console.log('[config] gerado:', path.relative(ROOT, target));
     } catch (error) {
       console.error('[config] falha ao gerar', target, '-', error.message);

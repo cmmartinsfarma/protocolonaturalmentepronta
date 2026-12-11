@@ -21,7 +21,7 @@
  * Variáveis de ambiente:
  *   PORT                 porta do app (a Hostinger define)
  *   QN_ACTIVATION_END    fim da janela de ativação (ISO-8601 com offset)
- *                        padrão: 2026-12-13T23:59:59-03:00
+ *                        padrão: 2026-12-19T23:59:59-03:00
  *   QN_PREVIEW_KEY       chave para testar ?preview_state=locked|active&key=...
  *   SHEET_ID             id da planilha do linktree (gera config.js)
  *   SHEET_LINKS/SHEET_CONFIG/RANGE_LINKS/RANGE_CONFIG   opcionais
@@ -41,7 +41,7 @@ const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || '.');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
-const DEFAULT_END = '2026-12-13T23:59:59-03:00';
+const DEFAULT_END = '2026-12-19T23:59:59-03:00';
 const ACTIVATION_END = new Date(process.env.QN_ACTIVATION_END || DEFAULT_END);
 if (Number.isNaN(ACTIVATION_END.getTime())) {
   console.error('[q] QN_ACTIVATION_END inválida; usando', DEFAULT_END);

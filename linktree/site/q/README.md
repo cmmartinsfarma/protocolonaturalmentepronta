@@ -25,7 +25,7 @@ const CONFIG = {
   validade: "31 de janeiro de 2027",
   validadeCurta: "31/01/2027",
   whatsapp: "5516992133717",
-  eventoFim: "2026-12-13T23:59:59-03:00"
+  eventoFim: "2026-12-19T23:59:59-03:00"
 };
 ```
 
@@ -133,7 +133,7 @@ cookie gravado no evento; sem cookie, recebe a tela **“Ativação encerrada”
 
 - Implementado em `linktree/server.js` (gate no servidor, não no navegador).
 - Janela: variável `QN_ACTIVATION_END` (ISO-8601 com offset). Padrão:
-  `2026-12-13T23:59:59-03:00`. Para estender, basta alterar a variável e reiniciar o app.
+  `2026-12-19T23:59:59-03:00`. Para estender, basta alterar a variável e reiniciar o app.
 - Cookie: `qn2026_activated=1`, 60 dias, `HttpOnly`, `SameSite=Lax`, `Secure` em HTTPS.
   Sem dados pessoais — a nota “Esta página não coleta dados pessoais” continua válida.
 - Resposta bloqueada: status `403`, header `X-QN-Locked: 1` e `Cache-Control: no-store`.

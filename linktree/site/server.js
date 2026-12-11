@@ -3,10 +3,11 @@
  * Dra. Carolina Martins — servidor do site institucional
  * https://dracarolinamartins.com
  *
- * O app roda a partir da raiz do repositório (é onde a Hostinger faz o build
- * e encontra o package.json). Localmente: `npm start` na raiz.
+ * A pasta `linktree/site` é, ao mesmo tempo, o docroot e a raiz do app Node
+ * na Hostinger (é onde o build roda e encontra este package.json).
+ * Localmente, da raiz do repositório: `npm start`.
  *
- * Serve `linktree/site` como raiz do site e aplica a janela de ativação do
+ * Serve esta pasta como raiz do site e aplica a janela de ativação do
  * presente do Quebra-Nozes 2026 na rota /q.
  *
  * - Zero dependências: só `node:*` (funciona no Node.js da Hostinger sem build).
@@ -14,8 +15,8 @@
  *   por isso os headers de segurança, cache e as restrições estão aqui também.
  * - O `config.js` da planilha é gerado no boot a partir das variáveis de ambiente
  *   (a Hostinger não roda `npm run build` por padrão).
- * - Na Hostinger: raiz do app = raiz do repositório, arquivo de inicialização
- *   `server.js`, comando de instalação `npm install` (sem dependências).
+ * - Na Hostinger: diretório raiz do app = `linktree/site`, arquivo de
+ *   inicialização `server.js`, instalação `npm install`, build `npm run build`.
  *
  * Variáveis de ambiente:
  *   PORT                 porta do app (a Hostinger define)
@@ -24,7 +25,7 @@
  *   QN_PREVIEW_KEY       chave para testar ?preview_state=locked|active&key=...
  *   SHEET_ID             id da planilha do linktree (gera config.js)
  *   SHEET_LINKS/SHEET_CONFIG/RANGE_LINKS/RANGE_CONFIG   opcionais
- *   SITE_ROOT            docroot alternativo (padrão: linktree/site)
+ *   SITE_ROOT            docroot alternativo (padrão: a própria pasta do server)
  */
 'use strict';
 
@@ -36,7 +37,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
 const ROOT = __dirname;
-const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || 'linktree/site');
+const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || '.');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -187,9 +188,12 @@ function safeEqual(a, b) {
 
 function blockedPath(rel) {
   if (!rel) return false;
-  if (/^readme\.md$/i.test(rel)) return true;
+  if (/(^|\/)readme\.md$/i.test(rel)) return true;
   if (/\.mjs$/i.test(rel) || /\.tsx$/i.test(rel)) return true;
   if (/^q\/originkit(\/|$)/i.test(rel)) return true;
+  // Arquivos do próprio app, que agora ficam dentro do docroot.
+  if (rel === 'server.js' || rel === 'package.json' || rel === 'package-lock.json') return true;
+  if (/^node_modules(\/|$)/i.test(rel)) return true;
   return false;
 }
 
@@ -537,6 +541,14 @@ function main() {
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+// `node server.js --build` roda só a preparação (config.js) e sai: é o que o
+// `npm run build` da Hostinger executa.
+if (process.argv.includes('--build')) {
+  writeConfigFiles();
+  console.log('[build] concluído');
+  process.exit(0);
 }
 
 main();

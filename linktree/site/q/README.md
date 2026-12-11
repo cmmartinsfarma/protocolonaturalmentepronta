@@ -152,20 +152,22 @@ cookie gravado no evento; sem cookie, recebe a tela **“Ativação encerrada”
 
 ## Deploy
 
-O site é servido por um app Node sem dependências (`server.js`, na raiz do repositório),
-com raiz em `linktree/site`. Na Hostinger (hPanel → Node.js):
+O site é servido por um app Node sem dependências (`linktree/site/server.js`). A pasta
+`linktree/site` é, ao mesmo tempo, o **docroot** e a **raiz do app** na Hostinger
+(é onde o build roda e encontra o `package.json`). No hPanel → Node.js:
 
-- **Diretório do app:** raiz do repositório (onde está o `package.json`).
-- **Arquivo de inicialização:** `server.js` · **instalação:** `npm install` (sem pacotes) ·
-  **build:** pode ficar vazio (o `config.js` é gerado no boot).
+- **Diretório raiz do app:** `linktree/site`.
+- **Arquivo de inicialização:** `server.js`.
+- **Instalação:** `npm install` · **Build:** `npm run build` (só gera o `config.js`).
 - **Variáveis:** `QN_ACTIVATION_END`, `QN_PREVIEW_KEY`, `SHEET_ID` (linktree) e, se quiser,
   `SHEET_LINKS`, `SHEET_CONFIG`, `RANGE_LINKS`, `RANGE_CONFIG`.
-- O `config.js` da planilha é gerado no boot a partir de `SHEET_ID`; não precisa de build.
-- O `.htaccess` de `linktree/site` deixa de valer quando o Node atende: os headers de
-  segurança, cache e as restrições (`README.md`, `.mjs`, `.tsx`, `q/originkit`) estão
-  replicados no `server.js`.
+- Sem `SHEET_ID` na env, o build preserva o ID já versionado em
+  `linktree/config.js` — nada de publicar a planilha vazia.
+- O `.htaccess` desta pasta deixa de valer quando o Node atende: os headers de segurança,
+  cache e as restrições (`README.md`, `.mjs`, `.tsx`, `q/originkit`, `server.js`,
+  `package.json`, `node_modules`) estão replicados no `server.js`.
 
-Localmente:
+Localmente, da raiz do repositório:
 
 ```powershell
 $env:QN_PREVIEW_KEY="teste"; npm start

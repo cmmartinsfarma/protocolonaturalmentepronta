@@ -7,6 +7,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "build": "node linktree/build-config.js",
     "start": "node server.js"
   }
 }

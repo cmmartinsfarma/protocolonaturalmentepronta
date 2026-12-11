@@ -1,9 +1,25 @@
-// Gera o config.js a partir das variáveis de ambiente (ex.: Vercel).
-// Localmente: `node build-config.js` (sem SHEET_ID -> mantém o mock).
+// Gera o config.js a partir das variáveis de ambiente (ex.: Vercel/Hostinger).
+// Sem SHEET_ID no ambiente, preserva o ID que já estiver no config.js versionado
+// (evita publicar um build com a planilha vazia).
 const fs = require('fs');
 const path = require('path');
 
-const SHEET_ID = process.env.SHEET_ID || '';
+function existingConfigFile() {
+  const candidates = [
+    path.join(__dirname, 'config.js'),
+    path.join(__dirname, 'site', 'linktree', 'config.js'),
+  ];
+  for (const file of candidates) {
+    try {
+      const raw = fs.readFileSync(file, 'utf8');
+      const match = raw.match(/SHEET_ID:\s*"([^"]*)"/);
+      if (match && match[1]) return match[1];
+    } catch (_) { /* arquivo ainda não existe */ }
+  }
+  return '';
+}
+
+const SHEET_ID = process.env.SHEET_ID || existingConfigFile();
 const SHEET_LINKS = process.env.SHEET_LINKS || 'Sheet1';
 const SHEET_CONFIG = process.env.SHEET_CONFIG || 'Sheet2';
 const RANGE_LINKS = process.env.RANGE_LINKS || 'A:F';

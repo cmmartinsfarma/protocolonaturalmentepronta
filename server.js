@@ -3,18 +3,18 @@
  * Dra. Carolina Martins — servidor do site institucional
  * https://dracarolinamartins.com
  *
- * Na Hostinger o app Node roda a partir desta pasta (`linktree/`).
- * Localmente: `cd linktree && node server.js`.
+ * O app roda a partir da raiz do repositório (é onde a Hostinger faz o build
+ * e encontra o package.json). Localmente: `npm start` na raiz.
  *
- * Serve a pasta `site` (linktree/site) como raiz do site e aplica a janela de
- * ativação do presente do Quebra-Nozes 2026 na rota /q.
+ * Serve `linktree/site` como raiz do site e aplica a janela de ativação do
+ * presente do Quebra-Nozes 2026 na rota /q.
  *
  * - Zero dependências: só `node:*` (funciona no Node.js da Hostinger sem build).
  * - O `.htaccess` de `linktree/site` NÃO é lido quando o Node atende a requisição;
  *   por isso os headers de segurança, cache e as restrições estão aqui também.
  * - O `config.js` da planilha é gerado no boot a partir das variáveis de ambiente
  *   (a Hostinger não roda `npm run build` por padrão).
- * - Na Hostinger: raiz do app = pasta `linktree/`, arquivo de inicialização
+ * - Na Hostinger: raiz do app = raiz do repositório, arquivo de inicialização
  *   `server.js`, comando de instalação `npm install` (sem dependências).
  *
  * Variáveis de ambiente:
@@ -24,7 +24,7 @@
  *   QN_PREVIEW_KEY       chave para testar ?preview_state=locked|active&key=...
  *   SHEET_ID             id da planilha do linktree (gera config.js)
  *   SHEET_LINKS/SHEET_CONFIG/RANGE_LINKS/RANGE_CONFIG   opcionais
- *   SITE_ROOT            docroot alternativo (padrão: site)
+ *   SITE_ROOT            docroot alternativo (padrão: linktree/site)
  */
 'use strict';
 
@@ -36,7 +36,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
 const ROOT = __dirname;
-const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || 'site');
+const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || 'linktree/site');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 

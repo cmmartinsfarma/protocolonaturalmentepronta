@@ -9,7 +9,6 @@ Como a ativação é controlada pelo servidor, a prévia usa o app Node, não um
 estático qualquer:
 
 ```powershell
-cd linktree
 $env:QN_PREVIEW_KEY="teste"; npm start
 ```
 
@@ -153,11 +152,12 @@ cookie gravado no evento; sem cookie, recebe a tela **“Ativação encerrada”
 
 ## Deploy
 
-O site é servido por um app Node sem dependências (`linktree/server.js`), com raiz em
-`linktree/site`. Na Hostinger (hPanel → Node.js):
+O site é servido por um app Node sem dependências (`server.js`, na raiz do repositório),
+com raiz em `linktree/site`. Na Hostinger (hPanel → Node.js):
 
-- **Diretório do app:** pasta `linktree/` do repositório.
-- **Arquivo de inicialização:** `server.js` · **instalação:** `npm install` (sem pacotes).
+- **Diretório do app:** raiz do repositório (onde está o `package.json`).
+- **Arquivo de inicialização:** `server.js` · **instalação:** `npm install` (sem pacotes) ·
+  **build:** pode ficar vazio (o `config.js` é gerado no boot).
 - **Variáveis:** `QN_ACTIVATION_END`, `QN_PREVIEW_KEY`, `SHEET_ID` (linktree) e, se quiser,
   `SHEET_LINKS`, `SHEET_CONFIG`, `RANGE_LINKS`, `RANGE_CONFIG`.
 - O `config.js` da planilha é gerado no boot a partir de `SHEET_ID`; não precisa de build.
@@ -168,7 +168,6 @@ O site é servido por um app Node sem dependências (`linktree/server.js`), com 
 Localmente:
 
 ```powershell
-cd linktree
 $env:QN_PREVIEW_KEY="teste"; npm start
 # http://localhost:3000/q
 ```

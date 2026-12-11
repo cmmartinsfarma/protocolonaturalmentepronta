@@ -133,18 +133,40 @@ presente. O fluxo fica: **NFC do chaveiro → `/q`** e **QR do papel → `/q/com
 - QR do tutorial em `linktree/print/qr-tutorial/`: 30 mm, 33 módulos, correção Q, flocos de
   neve e medalhão. Testado em 20–30 mm, 150/300 dpi, desfoque e JPEG.
 
-## Medição sem cookies (`/api/track`)
+## Medição sem cookies (`/api/track` e `gift_open`)
 
 A página envia três eventos anônimos por `navigator.sendBeacon`: `view_instructions`,
-`click_cta` e `open_troubleshooting`.
+`click_cta` e `open_troubleshooting`. O servidor ainda registra `gift_open` na **primeira**
+abertura do presente (quando grava o cookie), com a UTM da URL.
 
 - Endpoint `POST /api/track` no `server.js`: aceita JSON até 4 KB, valida o evento e grava
   uma linha por evento em `linktree/data/events-AAAA-MM.jsonl` (fora do docroot, no `.gitignore`).
 - Guarda só **evento, caminho, SO (`ios`/`android`/`other`) e UTM**. Sem cookie, sem IP e
   sem referrer — a nota “Esta página não coleta dados pessoais” continua válida.
 - Em host estático (sem Node), o endpoint não existe e o beacon falha em silêncio; a
-  página não quebra.
-- O CTA carrega `?utm_source=nfc&utm_medium=keychain&utm_campaign=quebra-nozes-2026`.
+  página não quebra. O `gift_open` também só existe com Node.
+- Requisições de bots/prévias (`facebookexternalhit`, `whatsapp`, `bot`, …) não entram no
+  `gift_open`.
+
+### Funil
+
+| Origem | URL | Evento |
+| --- | --- | --- |
+| Chaveiro (NFC) | `/q?utm_source=nfc&utm_medium=chaveiro&utm_campaign=quebra-nozes-2026` | `gift_open` com `utm_source=nfc` |
+| Ajuda / papel | CTA do tutorial → `/q?utm_source=ajuda&utm_medium=pagina&utm_campaign=…` | `gift_open` com `utm_source=ajuda` |
+| Link digitado/compartilhado | `/q` sem UTM | `gift_open` sem UTM |
+
+Assim dá para comparar quem ativou pelo chip com quem precisou do tutorial (`view_instructions`
+e `click_cta`) e quem chegou por fora.
+
+### URL para gravar nas tags
+
+```
+https://dracarolinamartins.com/q?utm_source=nfc&utm_medium=chaveiro&utm_campaign=quebra-nozes-2026
+```
+
+99 caracteres — cabe em NTAG213 (144 bytes). Se usar gravação em lote, mantenha exatamente
+esta string para todas as tags; a diferenciação é feita pela UTM, não por tag.
 
 ## Janela de ativação (obrigatória)
 

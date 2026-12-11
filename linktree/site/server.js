@@ -347,6 +347,18 @@ async function serveGift(req, res, url) {
     ];
     if (isSecureRequest(req)) cookie.push('Secure');
     headers['Set-Cookie'] = cookie.join('; ');
+
+    // Primeira ativação: registra a origem (nfc, ajuda ou direto). Sem cookie,
+    // sem IP e sem referrer; só evento, SO e UTM.
+    const userAgent = String(req.headers['user-agent'] || '');
+    if (userAgent && !BOT_RE.test(userAgent)) {
+      appendEvent({
+        event: 'gift_open',
+        path: '/q',
+        os: osFromUserAgent(userAgent),
+        utm: utmFromSearchParams(url.searchParams),
+      }).catch((error) => console.error('[track] gift_open:', error.message));
+    }
   }
 
   let body = data;
@@ -501,6 +513,34 @@ function sanitizeUtm(value) {
   return out;
 }
 
+function utmFromSearchParams(params) {
+  const out = {};
+  for (const key of TRACK_UTM_KEYS) {
+    const item = params.get(key);
+    if (item) out[key] = item.slice(0, 80);
+  }
+  return out;
+}
+
+function osFromUserAgent(userAgent) {
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return 'ios';
+  if (/Android/i.test(userAgent)) return 'android';
+  return 'other';
+}
+
+const BOT_RE = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slack|telegram/i;
+
+async function appendEvent(record) {
+  const now = new Date();
+  const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+  await fsp.mkdir(TRACK_DIR, { recursive: true });
+  await fsp.appendFile(
+    path.join(TRACK_DIR, `events-${month}.jsonl`),
+    JSON.stringify({ at: now.toISOString(), ...record }) + '\n',
+    'utf8'
+  );
+}
+
 async function trackEvent(req, res) {
   if (req.method !== 'POST') {
     res.writeHead(405, { Allow: 'POST', 'Cache-Control': 'no-store' });
@@ -529,23 +569,13 @@ async function trackEvent(req, res) {
     return res.end();
   }
 
-  const record = {
-    at: new Date().toISOString(),
-    event,
-    path: String(payload.path || '').slice(0, 120),
-    os: ['ios', 'android', 'other'].includes(payload.os) ? payload.os : 'other',
-    utm: sanitizeUtm(payload.utm),
-  };
-
   try {
-    const now = new Date();
-    const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
-    await fsp.mkdir(TRACK_DIR, { recursive: true });
-    await fsp.appendFile(
-      path.join(TRACK_DIR, `events-${month}.jsonl`),
-      JSON.stringify(record) + '\n',
-      'utf8'
-    );
+    await appendEvent({
+      event,
+      path: String(payload.path || '').slice(0, 120),
+      os: ['ios', 'android', 'other'].includes(payload.os) ? payload.os : 'other',
+      utm: sanitizeUtm(payload.utm),
+    });
   } catch (error) {
     console.error('[track] falha ao gravar:', error.message);
   }

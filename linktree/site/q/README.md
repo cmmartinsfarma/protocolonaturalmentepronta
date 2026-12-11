@@ -114,6 +114,17 @@ O mobile é a superfície principal (toque NFC). A página prioriza:
 - Grave com NFC Tools depois que o domínio estiver no ar.
 - Teste 3 tags em iPhone e Android antes de gravar o lote.
 
+## Tutorial de uso (`/q/como-usar`)
+
+O papel de 7 × 4 cm colado atrás da boca do Quebra-Nozes leva ao tutorial, não direto ao
+presente. O fluxo fica: **NFC do chaveiro → `/q`** e **QR do papel → `/q/como-usar` → botão → `/q`**.
+
+- Página: `como-usar.html`, servida em `/q/como-usar` pelo `.html` implícito do servidor.
+- **Fora do gate**: abre antes da ativação, não grava cookie e não mostra o cupom.
+- `noindex,nofollow`; CTA "Ver o presente" aponta para `/q`.
+- QR do tutorial em `linktree/print/qr-tutorial/`: 30 mm, 33 módulos, correção Q, flocos de
+  neve e medalhão. Testado em 20–30 mm, 150/300 dpi, desfoque e JPEG.
+
 ## Janela de ativação (obrigatória)
 
 O `/q` só abre o presente dentro de uma janela de datas. Quem entra depois precisa do

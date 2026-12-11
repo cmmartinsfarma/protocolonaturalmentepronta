@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <base href="/q/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Como abrir seu presente · O Quebra-Nozes 2026</title>
+  <meta name="description"
+    content="Três passos para abrir o presente do Quebra-Nozes 2026: ative o NFC e encoste o chaveiro na parte de trás do celular.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#5C101C">
+  <link rel="icon" href="assets/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F2EDE1;
+      --paper-2: #E9E2D2;
+      --ink: #211B18;
+      --ink-soft: #61564E;
+      --oxblood: #6A1A23;
+      --oxblood-deep: #4C0D16;
+      --burgundy: #5C101C;
+      --gold: #B08A4F;
+      --cream: #FFF8F3;
+      --line: color-mix(in oklab, var(--ink) 15%, transparent);
+      --line-strong: color-mix(in oklab, var(--ink) 30%, transparent);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Manrope", system-ui, sans-serif;
+      --wrap: min(560px, calc(100vw - 40px));
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(120% 90% at 50% -10%, #FBF7EE 0%, var(--paper) 55%, var(--paper-2) 100%);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      width: var(--wrap);
+      margin-inline: auto;
+    }
+
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -80px;
+      z-index: 10;
+      padding: 12px 16px;
+      background: var(--oxblood);
+      color: var(--cream);
+      font-size: .8rem;
+      text-decoration: none;
+    }
+
+    .skip:focus {
+      top: 12px;
+    }
+
+    /* Header */
+    .top {
+      padding: 22px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .top__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand img {
+      display: block;
+      width: min(38vw, 168px);
+      height: auto;
+    }
+
+    .event-title {
+      text-align: right;
+      line-height: 1.1;
+    }
+
+    .event-title span {
+      display: block;
+      font-size: .56rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .event-title strong {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: .01em;
+      color: var(--oxblood);
+    }
+
+    /* Conteúdo */
+    main {
+      flex: 1;
+      padding: clamp(30px, 7vw, 58px) 0 clamp(34px, 7vw, 62px);
+    }
+
+    .panel {
+      position: relative;
+      padding: clamp(26px, 5.5vw, 44px) clamp(20px, 5vw, 40px);
+      background: color-mix(in oklab, var(--cream) 72%, transparent);
+      border: 1px solid var(--line);
+      box-shadow: 0 30px 70px -50px rgba(76, 13, 22, .55);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid color-mix(in oklab, var(--gold) 42%, transparent);
+      pointer-events: none;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      font-size: .58rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 7vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.04;
+      text-align: center;
+      color: var(--oxblood-deep);
+      text-wrap: balance;
+    }
+
+    .rule {
+      width: 54px;
+      height: 1px;
+      margin: 20px auto;
+      background: color-mix(in oklab, var(--gold) 70%, transparent);
+    }
+
+    .lede {
+      margin: 0 auto;
+      max-width: 40ch;
+      font-size: clamp(.9rem, 2.6vw, .98rem);
+      line-height: 1.7;
+      color: var(--ink-soft);
+      text-align: center;
+      text-wrap: pretty;
+    }
+
+    .lede strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Passos */
+    .steps {
+      display: grid;
+      gap: 14px;
+      margin: clamp(24px, 5vw, 34px) 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--white, #fff) 55%, transparent);
+    }
+
+    .step__icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent);
+      border-radius: 50%;
+      color: var(--oxblood);
+    }
+
+    .step__icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .step__num {
+      display: block;
+      margin-bottom: 2px;
+      font-size: .54rem;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .step__text {
+      margin: 0;
+      font-size: .92rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .step__text strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .note {
+      margin: clamp(20px, 4vw, 26px) 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: .8rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    .note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .cta {
+      margin: clamp(22px, 5vw, 30px) 0 0;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 54px;
+      padding: 0 26px;
+      border: 1px solid var(--oxblood);
+      border-radius: 2px;
+      background: var(--oxblood);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease);
+    }
+
+    .btn:hover {
+      background: var(--oxblood-deep);
+      border-color: var(--oxblood-deep);
+      transform: translateY(-1px);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .finePrint {
+      margin: 12px 0 0;
+      font-size: .68rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      text-align: center;
+      opacity: .85;
+    }
+
+    /* Rodapé */
+    .footer {
+      padding: 18px 0 24px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .footer p {
+      margin: 0;
+      font-size: .6rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .footer p+p {
+      margin-top: 6px;
+      font-size: .64rem;
+      letter-spacing: .03em;
+      text-transform: none;
+      opacity: .72;
+    }
+
+    @media (max-width: 400px) {
+      .step {
+        grid-template-columns: 34px 1fr;
+        gap: 12px;
+        padding: 12px 13px;
+      }
+
+      .step__icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .step__icon svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition: none;
+      }
+    }
+
+   @media print {
+      body {
+        background: #fff;
+        min-height: 0;
+      }
+
+      .skip,
+      .top,
+      .footer,
+      .cta {
+        display: none;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      .panel {
+        border: 0;
+        box-shadow: none;
+        background: #fff;
+        padding: 0;
+      }
+
+      .panel::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip" href="#conteudo">Pular para as instruções</a>
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="https://dracarolinamartins.com/" aria-label="Dra. Carolina Martins — site oficial">
+        <img src="assets/logo.png" width="916" height="277" alt="Carolina Martins, farmacêutica esteta">
+      </a>
+      <div class="event-title">
+        <span>Festival 2026</span>
+        <strong>O Quebra-Nozes</strong>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="wrap">
+      <section class="panel" aria-labelledby="titulo">
+        <p class="kicker">Presente do Quebra-Nozes</p>
+        <h1 id="titulo">Como abrir seu presente</h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p class="lede">
+          O chaveiro tem uma etiqueta <strong>NFC</strong>. Ele abre esta página no seu celular
+          em três passos — leva menos de dez segundos.
+        </p>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect>
+                <path d="M10 5.5h4"></path>
+                <path d="M12 18.5h.01"></path>
+              </svg>
+            </span>
+            <p class="step__text">
+              <span class="step__num">Passo 1 · Android</span>
+              Ative o <strong>NFC</strong> nas configurações rápidas (o ícone parece um “N”).
+            </p>
+          </li>
+
+          <li class="step">
+            <span class="step__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+                <path d="M10.5 5.5h3"></path>
+                <path d="M11 18.5h2"></path>
+                <path d="M19.5 8.5a5 5 0 0 1 0 7"></path>
+              </svg>
+            </span>
+            <p class="step__text">
+              <span class="step__num">Passo 2 · iPhone</span>
+              Não precisa de app: basta <strong>acender a tela</strong> com o celular desbloqueado.
+            </p>
+          </li>
+
+          <li class="step">
+            <span class="step__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2.4"></circle>
+                <path d="M18.5 2.5a7 7 0 0 1 0 0"></path>
+              </svg>
+            </span>
+            <p class="step__text">
+              <span class="step__num">Passo 3 · Encostar</span>
+              <strong>Encoste o chaveiro</strong> na parte de trás do celular, perto da câmera,
+              até ele vibrar e abrir.
+            </p>
+          </li>
+        </ol>
+
+        <p class="note">
+          Não abriu? Confira se o NFC está ligado e tente de novo com a tela acesa.
+          <strong>Aproximar não basta: encoste.</strong>
+        </p>
+
+        <div class="cta">
+          <a class="btn" href="/q">
+            Ver o presente <span aria-hidden="true">→</span>
+          </a>
+          <p class="finePrint">Se o celular não ler o chaveiro, aponte a câmera para o QR code do papel.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Dra. Carolina Martins · Farmacêutica Esteta · CRF/SP 125.459</p>
+      <p>Esta página não coleta dados pessoais.</p>
+    </div>
+  </footer>
+</body>
+
+</html>

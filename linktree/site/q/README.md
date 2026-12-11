@@ -5,14 +5,16 @@ Primeira versão da página que abre quando o chaveiro é aproximado do celular.
 ## Prévia
 
 A página é publicada em `linktree/site/q/` (domínio `dracarolinamartins.com`, na Hostinger).
-Para pré-visualizar, sirva a pasta `linktree/site`:
+Como a ativação é controlada pelo servidor, a prévia usa o app Node, não um servidor
+estático qualquer:
 
 ```powershell
-cd linktree/site
-python -m http.server 4173
+cd linktree
+$env:QN_PREVIEW_KEY="teste"; npm start
 ```
 
-Abra `http://localhost:4173/q/`.
+Abra `http://localhost:3000/q`. Para ver a tela bloqueada:
+`http://localhost:3000/q?preview_state=locked&key=teste`.
 
 ## O que editar
 
@@ -24,12 +26,12 @@ const CONFIG = {
   validade: "31 de janeiro de 2027",
   validadeCurta: "31/01/2027",
   whatsapp: "5516992133717",
-  eventoFim: "2026-12-13T00:00:00-03:00"
+  eventoFim: "2026-12-13T23:59:59-03:00"
 };
 ```
 
 - Trocar `10%` por `20%` atualiza a página e a mensagem do WhatsApp.
-- A data de `eventoFim` ativa o estado pós-evento ("Obrigada por essa noite").
+- A data de `eventoFim` ativa o estado pós-evento ("Obrigada por essa noite") **e** deve ficar igual a `QN_ACTIVATION_END` (ver "Janela de ativação").
 - A oferta é apresentada como um presente da Dra. Carolina Martins; o cupom detalha a validade e a apresentação do chaveiro.
 
 ## Identidade visual
@@ -44,7 +46,8 @@ A página segue o cartaz do evento: azul-meia-noite, veludo bordô, dourado e pa
 - **Mensagem da Dra.:** a seção biográfica foi removida para enxugar a página. Há espaço para um vídeo curto no hero (boas-vindas + oferta), com o retrato atual como capa; falta definir o roteiro e receber o arquivo.
 - **Oferta:** validar o percentual e as regras com a clínica.
 
-A página está com `noindex,follow`. Se quiser que ela apareça no Google, remova essa meta no `<head>`.
+A página está com `noindex,nofollow` no HTML e recebe `X-Robots-Tag: noindex, nofollow`
+do servidor. Ela não deve aparecer no Google e não deve ser compartilhada como link público.
 
 ## Atalhos pessoais
 
@@ -52,7 +55,6 @@ A seção **Seus atalhos** é funcional e local:
 
 - Adicionar, editar e excluir links.
 - Instruções curtas de uso no topo da seção e sugestões iniciais de WhatsApp, Instagram, site e ligação.
-- Compartilhar a página e instalar como app.
 - Dados em `localStorage`, chave `qn:atalhos:v1`. Nada vai para servidor.
 - Exportar backup em `meus-atalhos-quebra-nozes.json` e importar em outro aparelho; os botões aparecem depois do primeiro atalho salvo.
 - Para zerar: limpar os dados do site no navegador ou rodar `localStorage.removeItem("qn:atalhos:v1")` no console.
@@ -60,6 +62,10 @@ A seção **Seus atalhos** é funcional e local:
 O avatar é gerado pela inicial do título, sem chamada a serviço de favicon.
 
 ## Modo app (PWA)
+
+Os botões **"Instalar como app"** e **"Compartilhar página"** foram removidos: a página
+não deve ser divulgada como link público. O manifest e o service worker continuam no ar,
+então quem quiser ainda pode instalar pelo menu do navegador — o modo app segue funcionando.
 
 - A PWA instalada abre em `?app=1`, direto em **“Seus atalhos”**.
 - O link **“Ver a lembrança”** abre `?full=1`, a página completa do evento.
@@ -108,13 +114,13 @@ O mascote usa o Quebra-Nozes fotorrealista em `assets/nutcracker-ultra.webp`, ge
 O mobile é a superfície principal (toque NFC). A página prioriza:
 
 - Um único CTA no hero, “Ver o presente”; o agendamento fica no cupom e no sticky.
-- Instalação como app pelos atalhos (e pelo diálogo do navegador).
+- Sem botões de instalar/compartilhar; a seção de atalhos abre direto nos links salvos.
 - Data e sessões na faixa de programa, logo abaixo.
 - Faixa de programa em duas colunas.
 - Alvos de toque de 44px nos atalhos, sugestões, diálogo e links secundários.
 - Sticky de agendamento acessível e com `safe-area`.
 - Retrato reduzido para encurtar o primeiro scroll.
-- Fluxo enxuto: oferta → atalhos → finale → rodapé. "O cuidado" e o card "Guarde esta página" foram removidos; a instalação fica no hero.
+- Fluxo enxuto: oferta → atalhos → finale → rodapé. "O cuidado" e o card "Guarde esta página" foram removidos.
 
 ## Chaveiro
 
@@ -125,11 +131,47 @@ O mobile é a superfície principal (toque NFC). A página prioriza:
 - Grave com NFC Tools depois que o domínio estiver no ar.
 - Teste 3 tags em iPhone e Android antes de gravar o lote.
 
+## Janela de ativação (obrigatória)
+
+O `/q` só abre o presente dentro de uma janela de datas. Quem entra depois precisa do
+cookie gravado no evento; sem cookie, recebe a tela **“Ativação encerrada”** (arquivo
+`locked.html`), com o WhatsApp da clínica para validar casos legítimos.
+
+- Implementado em `linktree/server.js` (gate no servidor, não no navegador).
+- Janela: variável `QN_ACTIVATION_END` (ISO-8601 com offset). Padrão:
+  `2026-12-13T23:59:59-03:00`. Para estender, basta alterar a variável e reiniciar o app.
+- Cookie: `qn2026_activated=1`, 60 dias, `HttpOnly`, `SameSite=Lax`, `Secure` em HTTPS.
+  Sem dados pessoais — a nota “Esta página não coleta dados pessoais” continua válida.
+- Resposta bloqueada: status `403`, header `X-QN-Locked: 1` e `Cache-Control: no-store`.
+  O cupom não vai no HTML entregue.
+- Teste os dois estados sem esperar a data:
+  `?preview_state=locked&key=CHAVE` e `?preview_state=active&key=CHAVE`
+  (`CHAVE` = variável `QN_PREVIEW_KEY`).
+- Diagnóstico: `GET /__q-status?key=CHAVE` devolve `now`, `end`, `window`, `cookie`,
+  `allowed` e `source`.
+- **Sempre mantenha `QN_ACTIVATION_END` e `CONFIG.eventoFim` com o mesmo valor.**
+
 ## Deploy
 
-A página é estática e funciona em qualquer host. Na Hostinger, o document root do
-domínio aponta para `linktree/site`, então o diretório `q/` vira `/q/`.
-O `<base href="/q/">` faz `/q` e `/q/` funcionarem igual; não precisa mexer em `trailingSlash`.
+O site é servido por um app Node sem dependências (`linktree/server.js`), com raiz em
+`linktree/site`. Na Hostinger (hPanel → Node.js):
+
+- **Diretório do app:** pasta `linktree/` do repositório.
+- **Arquivo de inicialização:** `server.js` · **instalação:** `npm install` (sem pacotes).
+- **Variáveis:** `QN_ACTIVATION_END`, `QN_PREVIEW_KEY`, `SHEET_ID` (linktree) e, se quiser,
+  `SHEET_LINKS`, `SHEET_CONFIG`, `RANGE_LINKS`, `RANGE_CONFIG`.
+- O `config.js` da planilha é gerado no boot a partir de `SHEET_ID`; não precisa de build.
+- O `.htaccess` de `linktree/site` deixa de valer quando o Node atende: os headers de
+  segurança, cache e as restrições (`README.md`, `.mjs`, `.tsx`, `q/originkit`) estão
+  replicados no `server.js`.
+
+Localmente:
+
+```powershell
+cd linktree
+$env:QN_PREVIEW_KEY="teste"; npm start
+# http://localhost:3000/q
+```
 
 O PWA (instalar na tela inicial) exige HTTPS. Em `localhost` o service worker também funciona.
 

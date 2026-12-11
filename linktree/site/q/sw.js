@@ -1,5 +1,5 @@
 /* Quebra-Nozes 2026 — cache mínimo da lembrança */
-const CACHE = "qn-2026-v11";
+const CACHE = "qn-2026-v12";
 const ASSETS = [
   "./",
   "./index.html",
@@ -48,12 +48,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
 
-  // HTML: rede primeiro, cache como reserva (para atualizar fotos e textos)
+  // HTML: rede primeiro, cache como reserva (para atualizar fotos e textos).
+  // A tela de bloqueio ("X-QN-Locked") nunca entra no cache: senão quem já
+  // ativou o presente receberia o bloqueio ao abrir a página offline.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (isCacheable(response)) {
+          const locked = response.headers.get("X-QN-Locked") === "1";
+          if (isCacheable(response) && !locked) {
             const copy = response.clone();
             caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
           }

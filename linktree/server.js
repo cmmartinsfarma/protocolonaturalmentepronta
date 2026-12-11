@@ -1,0 +1,542 @@
+#!/usr/bin/env node
+/**
+ * Dra. Carolina Martins — servidor do site institucional
+ * https://dracarolinamartins.com
+ *
+ * Na Hostinger o app Node roda a partir desta pasta (`linktree/`).
+ * Localmente: `cd linktree && node server.js`.
+ *
+ * Serve a pasta `site` (linktree/site) como raiz do site e aplica a janela de
+ * ativação do presente do Quebra-Nozes 2026 na rota /q.
+ *
+ * - Zero dependências: só `node:*` (funciona no Node.js da Hostinger sem build).
+ * - O `.htaccess` de `linktree/site` NÃO é lido quando o Node atende a requisição;
+ *   por isso os headers de segurança, cache e as restrições estão aqui também.
+ * - O `config.js` da planilha é gerado no boot a partir das variáveis de ambiente
+ *   (a Hostinger não roda `npm run build` por padrão).
+ * - Na Hostinger: raiz do app = pasta `linktree/`, arquivo de inicialização
+ *   `server.js`, comando de instalação `npm install` (sem dependências).
+ *
+ * Variáveis de ambiente:
+ *   PORT                 porta do app (a Hostinger define)
+ *   QN_ACTIVATION_END    fim da janela de ativação (ISO-8601 com offset)
+ *                        padrão: 2026-12-13T23:59:59-03:00
+ *   QN_PREVIEW_KEY       chave para testar ?preview_state=locked|active&key=...
+ *   SHEET_ID             id da planilha do linktree (gera config.js)
+ *   SHEET_LINKS/SHEET_CONFIG/RANGE_LINKS/RANGE_CONFIG   opcionais
+ *   SITE_ROOT            docroot alternativo (padrão: site)
+ */
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const fsp = require('node:fs/promises');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const crypto = require('node:crypto');
+
+const ROOT = __dirname;
+const DOCROOT = path.resolve(ROOT, process.env.SITE_ROOT || 'site');
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '0.0.0.0';
+
+const DEFAULT_END = '2026-12-13T23:59:59-03:00';
+const ACTIVATION_END = new Date(process.env.QN_ACTIVATION_END || DEFAULT_END);
+if (Number.isNaN(ACTIVATION_END.getTime())) {
+  console.error('[q] QN_ACTIVATION_END inválida; usando', DEFAULT_END);
+  ACTIVATION_END.setTime(new Date(DEFAULT_END).getTime());
+}
+const PREVIEW_KEY = process.env.QN_PREVIEW_KEY || '';
+
+const COOKIE_NAME = 'qn2026_activated';
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 60; // 60 dias
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.pdf': 'application/pdf',
+};
+
+const COMPRESSIBLE = new Set([
+  'text/html; charset=utf-8',
+  'text/css; charset=utf-8',
+  'application/javascript; charset=utf-8',
+  'application/json; charset=utf-8',
+  'application/manifest+json; charset=utf-8',
+  'text/plain; charset=utf-8',
+  'application/xml; charset=utf-8',
+  'image/svg+xml',
+]);
+
+/* ============================================================
+   config.js (planilha do linktree)
+   ============================================================ */
+
+function buildConfigSource() {
+  const env = process.env;
+  return `// Arquivo gerado automaticamente por server.js (Hostinger).
+// Configure SHEET_ID nas variáveis de ambiente do app Node.
+const CONFIG = {
+    SHEET_ID: ${JSON.stringify(env.SHEET_ID || '')},
+    SHEET_LINKS: ${JSON.stringify(env.SHEET_LINKS || 'Sheet1')},
+    SHEET_CONFIG: ${JSON.stringify(env.SHEET_CONFIG || 'Sheet2')},
+    RANGE_LINKS: ${JSON.stringify(env.RANGE_LINKS || 'A:F')},
+    RANGE_CONFIG: ${JSON.stringify(env.RANGE_CONFIG || 'A:B')},
+};
+`;
+}
+
+function writeConfigFiles() {
+  const content = buildConfigSource();
+  const targets = [
+    path.join(DOCROOT, 'config.js'),
+    path.join(DOCROOT, 'linktree', 'config.js'),
+  ];
+  const hasSheet = Boolean(process.env.SHEET_ID);
+  for (const target of targets) {
+    try {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      // Sem SHEET_ID não sobrescreve o placeholder versionado: evita ruído no
+      // git durante o desenvolvimento e mantém o mock do linktree.
+      if (!hasSheet && fs.existsSync(target)) continue;
+      fs.writeFileSync(target, content, 'utf8');
+      console.log('[config] gerado:', path.relative(ROOT, target));
+    } catch (error) {
+      console.error('[config] falha ao gerar', target, '-', error.message);
+    }
+  }
+}
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+
+function setSecurityHeaders(res) {
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Permissions-Policy',
+    'geolocation=(), camera=(), microphone=(), interest-cohort=()'
+  );
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+      "connect-src 'self' https://docs.google.com https://lh3.googleusercontent.com",
+      "media-src 'self' data: blob:",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ')
+  );
+}
+
+function isSecureRequest(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  return proto === 'https' || Boolean(req.socket && req.socket.encrypted);
+}
+
+function parseCookies(header) {
+  const out = Object.create(null);
+  if (!header) return out;
+  for (const part of String(header).split(';')) {
+    const index = part.indexOf('=');
+    if (index < 0) continue;
+    const name = part.slice(0, index).trim();
+    if (!name) continue;
+    out[name] = part.slice(index + 1).trim();
+  }
+  return out;
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function blockedPath(rel) {
+  if (!rel) return false;
+  if (/^readme\.md$/i.test(rel)) return true;
+  if (/\.mjs$/i.test(rel) || /\.tsx$/i.test(rel)) return true;
+  if (/^q\/originkit(\/|$)/i.test(rel)) return true;
+  return false;
+}
+
+function send(res, status, headers, body, method) {
+  res.writeHead(status, headers);
+  if (method === 'HEAD' || body == null) res.end();
+  else res.end(body);
+}
+
+function sendText(res, status, text, method, extraHeaders) {
+  const body = Buffer.from(text, 'utf8');
+  send(
+    res,
+    status,
+    {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': body.length,
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    },
+    body,
+    method
+  );
+}
+
+function notFound(res, method, wantsHtml) {
+  if (wantsHtml) {
+    const file = path.join(DOCROOT, '404.html');
+    fs.readFile(file, (error, data) => {
+      if (error) {
+        sendText(res, 404, '<!doctype html><title>404</title><h1>Página não encontrada</h1>', method);
+        return;
+      }
+      send(
+        res,
+        404,
+        {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': data.length,
+          'Cache-Control': 'no-cache',
+        },
+        data,
+        method
+      );
+    });
+    return;
+  }
+  sendText(res, 404, 'Not found', method);
+}
+
+/* ============================================================
+   Janela de ativação do /q
+   ============================================================ */
+
+function decideAccess(req, url) {
+  const cookies = parseCookies(req.headers.cookie);
+  const hasCookie = cookies[COOKIE_NAME] === '1';
+  const now = Date.now();
+  const inWindow = now <= ACTIVATION_END.getTime();
+
+  let preview = null;
+  const requested = url.searchParams.get('preview_state');
+  if (requested === 'locked' || requested === 'active') {
+    const key = url.searchParams.get('key') || req.headers['x-qn-preview-key'] || '';
+    if (PREVIEW_KEY && safeEqual(key, PREVIEW_KEY)) preview = requested;
+  }
+
+  const allowed = preview ? preview === 'active' : inWindow || hasCookie;
+  const source = preview
+    ? preview === 'active'
+      ? 'preview-active'
+      : 'preview-locked'
+    : inWindow
+      ? 'window'
+      : hasCookie
+        ? 'cookie'
+        : 'locked';
+
+  return { allowed, hasCookie, inWindow, preview, source, now };
+}
+
+async function serveGift(req, res, url) {
+  const method = req.method;
+  const decision = decideAccess(req, url);
+  const nowIso = new Date(decision.now).toISOString();
+  const endIso = ACTIVATION_END.toISOString();
+
+  const headers = {
+    'X-Robots-Tag': 'noindex, nofollow',
+    'X-QN-Access': decision.source,
+    'X-QN-Now': nowIso,
+    'X-QN-End': endIso,
+    'Cache-Control': 'private, no-store, max-age=0',
+    Vary: 'Cookie, Accept-Encoding',
+  };
+
+  const file = decision.allowed
+    ? path.join(DOCROOT, 'q', 'index.html')
+    : path.join(DOCROOT, 'q', 'locked.html');
+
+  let data;
+  try {
+    data = await fsp.readFile(file);
+  } catch (error) {
+    console.error('[q] não consegui ler', file, '-', error.message);
+    return sendText(res, 500, 'Serviço indisponível.', method);
+  }
+
+  if (!decision.allowed) headers['X-QN-Locked'] = '1';
+
+  if (decision.allowed && !decision.hasCookie && !decision.preview) {
+    const cookie = [
+      `${COOKIE_NAME}=1`,
+      `Max-Age=${COOKIE_MAX_AGE}`,
+      'Path=/',
+      'HttpOnly',
+      'SameSite=Lax',
+    ];
+    if (isSecureRequest(req)) cookie.push('Secure');
+    headers['Set-Cookie'] = cookie.join('; ');
+  }
+
+  let body = data;
+  if (COMPRESSIBLE.has('text/html; charset=utf-8') && /gzip/.test(req.headers['accept-encoding'] || '')) {
+    body = zlib.gzipSync(data);
+    headers['Content-Encoding'] = 'gzip';
+  }
+
+  headers['Content-Type'] = 'text/html; charset=utf-8';
+  headers['Content-Length'] = body.length;
+
+  send(res, decision.allowed ? 200 : 403, headers, body, method);
+}
+
+/* ============================================================
+   Arquivos estáticos
+   ============================================================ */
+
+const gzipCache = new Map();
+
+function contentTypeFor(file) {
+  return MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+}
+
+function cacheControlFor(file, type) {
+  const name = path.basename(file).toLowerCase();
+  if (name === 'sw.js') return 'no-cache, no-store, must-revalidate';
+  if (type.startsWith('text/html')) return 'no-cache';
+  if (name.endsWith('.webmanifest')) return 'no-cache';
+  if (/^image\/|^font\/|^video\//.test(type)) return 'public, max-age=31536000, immutable';
+  return 'no-cache';
+}
+
+async function serveStatic(req, res, rel) {
+  const method = req.method;
+  let full = path.join(DOCROOT, rel);
+
+  if (full !== DOCROOT && !full.startsWith(DOCROOT + path.sep)) {
+    return notFound(res, method, true);
+  }
+
+  let stat;
+  try {
+    stat = await fsp.stat(full);
+  } catch (_) {
+    stat = null;
+  }
+
+  // Sem extensão: tenta .html (equivalente ao cleanUrls da Vercel)
+  if (!stat && !path.extname(rel)) {
+    try {
+      const candidate = full + '.html';
+      const candidateStat = await fsp.stat(candidate);
+      if (candidateStat.isFile()) {
+        full = candidate;
+        stat = candidateStat;
+      }
+    } catch (_) { /* segue para 404 */ }
+  }
+
+  if (!stat) return notFound(res, method, true);
+
+  if (stat.isDirectory()) {
+    if (!req.url.split('?')[0].endsWith('/')) {
+      const target = req.url.split('?')[0] + '/';
+      res.writeHead(301, { Location: target + (req.url.includes('?') ? '?' + req.url.split('?')[1] : '') });
+      return res.end();
+    }
+    full = path.join(full, 'index.html');
+    try {
+      stat = await fsp.stat(full);
+    } catch (_) {
+      return notFound(res, method, true);
+    }
+    if (!stat.isFile()) return notFound(res, method, true);
+  }
+
+  const type = contentTypeFor(full);
+  const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+  const headers = {
+    'Content-Type': type,
+    'Cache-Control': cacheControlFor(full, type),
+    ETag: etag,
+    'Last-Modified': stat.mtime.toUTCString(),
+  };
+
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+
+  let data;
+  try {
+    data = await fsp.readFile(full);
+  } catch (error) {
+    console.error('[static] falha ao ler', full, '-', error.message);
+    return sendText(res, 500, 'Serviço indisponível.', method);
+  }
+
+  if (COMPRESSIBLE.has(type) && /gzip/.test(req.headers['accept-encoding'] || '') && data.length > 1024) {
+    const cacheKey = `${full}:${stat.mtimeMs}:${stat.size}`;
+    let gz = gzipCache.get(cacheKey);
+    if (!gz) {
+      gz = zlib.gzipSync(data);
+      if (gzipCache.size > 64) gzipCache.clear();
+      gzipCache.set(cacheKey, gz);
+    }
+    headers['Content-Encoding'] = 'gzip';
+    headers['Content-Length'] = gz.length;
+    headers.Vary = 'Accept-Encoding';
+    return send(res, 200, headers, gz, method);
+  }
+
+  headers['Content-Length'] = data.length;
+  send(res, 200, headers, data, method);
+}
+
+/* ============================================================
+   Roteador
+   ============================================================ */
+
+async function handle(req, res) {
+  setSecurityHeaders(res);
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return sendText(res, 405, 'Método não permitido.', req.method);
+  }
+
+  let url;
+  try {
+    url = new URL(req.url, 'https://dracarolinamartins.com');
+  } catch (_) {
+    return sendText(res, 400, 'Requisição inválida.', req.method);
+  }
+
+  let decoded;
+  try {
+    decoded = decodeURIComponent(url.pathname);
+  } catch (_) {
+    return sendText(res, 400, 'Requisição inválida.', req.method);
+  }
+
+  if (decoded.includes('\0')) return notFound(res, req.method, true);
+
+  const segments = decoded.replace(/\\/g, '/').split('/').filter(Boolean);
+  if (segments.some((segment) => segment.startsWith('.'))) {
+    return notFound(res, req.method, true);
+  }
+  const rel = segments.join('/');
+
+  if (blockedPath(rel)) return notFound(res, req.method, true);
+
+  // Painel de diagnóstico protegido pela chave de preview
+  if (rel === '__q-status') {
+    if (!PREVIEW_KEY) return notFound(res, req.method, false);
+    const key = url.searchParams.get('key') || req.headers['x-qn-preview-key'] || '';
+    if (!safeEqual(key, PREVIEW_KEY)) return notFound(res, req.method, false);
+    const decision = decideAccess(req, new URL(url.pathname, 'https://x'));
+    const body = Buffer.from(
+      JSON.stringify(
+        {
+          now: new Date(decision.now).toISOString(),
+          end: ACTIVATION_END.toISOString(),
+          window: decision.inWindow ? 'open' : 'closed',
+          cookie: decision.hasCookie,
+          allowed: decision.allowed,
+          source: decision.source,
+        },
+        null,
+        2
+      )
+    );
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Content-Length': body.length,
+    });
+    return res.end(body);
+  }
+
+  // Presente do Quebra-Nozes: janela de ativação
+  if (rel === 'q' || rel === 'q/index.html' || rel === 'q/locked.html') {
+    if (rel === 'q/locked.html') return notFound(res, req.method, true);
+    return serveGift(req, res, url);
+  }
+
+  return serveStatic(req, res, rel);
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+
+function main() {
+  if (!fs.existsSync(DOCROOT)) {
+    console.error('[boot] docroot não encontrado:', DOCROOT);
+    process.exit(1);
+  }
+
+  writeConfigFiles();
+
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((error) => {
+      console.error('[server] erro não tratado:', error);
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Erro interno.');
+      } else {
+        res.end();
+      }
+    });
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log(`[server] http://${HOST}:${PORT} · docroot ${DOCROOT}`);
+    console.log(`[server] janela do /q até ${ACTIVATION_END.toISOString()}`);
+    console.log(`[server] preview ${PREVIEW_KEY ? 'habilitado' : 'desabilitado'}`);
+  });
+
+  const shutdown = (signal) => {
+    console.log(`[server] ${signal} recebido; encerrando`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+main();

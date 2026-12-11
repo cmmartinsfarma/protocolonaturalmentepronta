@@ -2,8 +2,12 @@
   "name": "naturalmente-pronta-linktree",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "node build-config.js"
+    "build": "node build-config.js",
+    "start": "node server.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1"

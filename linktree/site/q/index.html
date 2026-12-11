@@ -34,7 +34,7 @@
       document.documentElement.classList.toggle("has-overture", overture);
     })();
   </script>
-  <meta name="robots" content="noindex,follow">
+  <meta name="robots" content="noindex,nofollow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Quebra-Nozes 2026 · Dra. Carolina Martins">
   <meta property="og:description"
@@ -705,28 +705,6 @@
       color: var(--ink-soft);
     }
 
-    .shortcuts__extras {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .shortcuts__extras button {
-      padding: 0;
-      border: 0;
-      border-bottom: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--ink-soft);
-      font-size: .68rem;
-      cursor: pointer;
-    }
-
-    .shortcuts__extras button:hover {
-      color: var(--ink);
-      border-color: var(--ink);
-    }
-
     .shortcuts__empty {
       display: grid;
       justify-items: center;
@@ -1305,14 +1283,6 @@
       font-weight: 600;
     }
 
-    .dialog__note {
-      margin: 18px 0 0;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      font-size: .7rem;
-      color: var(--ink-soft);
-    }
-
     .dialog__card label {
       display: grid;
       gap: 7px;
@@ -1656,30 +1626,6 @@
       letter-spacing: .16em;
       text-transform: uppercase;
       color: var(--oxblood);
-    }
-
-    .hero__install {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      margin-top: 8px;
-      padding: 0;
-      border: 0;
-      border-bottom: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--ink-soft);
-      font-family: var(--sans);
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .hero__install:hover {
-      color: var(--ink);
-      border-color: var(--ink);
     }
 
     .hero__copy {
@@ -2390,10 +2336,6 @@
         width: min(62vw, 270px);
       }
 
-      .hero__install {
-        display: inline-flex;
-      }
-
       .coupon__stub::before,
       .coupon__stub::after {
         display: none;
@@ -2974,14 +2916,6 @@
       transform: none;
     }
 
-    .is-standalone .hero__install {
-      display: none;
-    }
-
-    .is-standalone .shortcuts__extras [data-install] {
-      display: none;
-    }
-
     .is-standalone:not(.is-app) .app-return {
       display: inline-flex;
       align-items: center;
@@ -3463,11 +3397,6 @@
 
         <ul class="shortcuts__list" id="shortcuts-list" hidden></ul>
 
-        <div class="shortcuts__extras">
-          <button type="button" data-share>Compartilhar página</button>
-          <button type="button" data-install data-event="add_home_shortcuts">Instalar como app</button>
-        </div>
-
         <div class="shortcuts__backup">
           <button type="button" data-export-shortcuts data-event="backup_export">Exportar backup</button>
           <button type="button" data-import-shortcuts>Importar backup</button>
@@ -3566,17 +3495,6 @@
     </div>
   </div>
 
-  <dialog id="install-dialog" aria-labelledby="install-title">
-    <div class="dialog__card">
-      <div class="dialog__head">
-        <h2 id="install-title">Guardar na tela inicial</h2>
-        <button class="dialog__close" type="button" data-close aria-label="Fechar">×</button>
-      </div>
-      <div id="install-steps"></div>
-      <p class="dialog__note">Depois de adicionar, a página abre como um app, sem precisar do chaveiro.</p>
-    </div>
-  </dialog>
-
   <dialog id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
     <form class="dialog__card" id="shortcut-form" novalidate>
       <div class="dialog__head">
@@ -3609,7 +3527,7 @@
       whatsapp: "5516992133717",
       instagram: "https://www.instagram.com/dracarolmmartins/",
       site: "https://dracarolinamartins.com/",
-      eventoFim: "2026-12-13T00:00:00-03:00"
+      eventoFim: "2026-12-13T23:59:59-03:00"
     };
 
     const WA_MSG = `Olá! Estive no Quebra-Nozes e quero usar os ${CONFIG.desconto} na minha primeira limpeza de pele.`;
@@ -3649,74 +3567,6 @@
     }
     document.querySelectorAll("[data-event]").forEach((el) => {
       el.addEventListener("click", () => track(el.dataset.event));
-    });
-
-    /* ============================================================
-       Adicionar à tela inicial
-       ============================================================ */
-    const dialog = document.getElementById("install-dialog");
-    const steps = document.getElementById("install-steps");
-    const installButtons = document.querySelectorAll("[data-install]");
-
-    const isIOS =
-      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      navigator.standalone === true;
-
-    const stepsHTML = isIOS
-      ? `<ol>
-           <li>Toque no ícone <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
-           <li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</li>
-           <li>Confirme em <strong>Adicionar</strong>.</li>
-         </ol>`
-      : `<ol>
-           <li>Abra o menu do navegador (três pontos).</li>
-           <li>Toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar app</strong>.</li>
-           <li>Confirme.</li>
-         </ol>`;
-
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredPrompt = event;
-    });
-
-    if (isStandalone) {
-      installButtons.forEach((btn) => {
-        btn.textContent = "Página já guardada";
-        btn.disabled = true;
-        btn.style.opacity = ".55";
-        btn.style.cursor = "default";
-      });
-    } else {
-      installButtons.forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            try {
-              await deferredPrompt.userChoice;
-            } catch (_) { }
-            deferredPrompt = null;
-            return;
-          }
-          steps.innerHTML = stepsHTML;
-          if (typeof dialog.showModal === "function") {
-            dialog.showModal();
-          } else {
-            alert("Abra o menu do navegador e escolha 'Adicionar à tela inicial'.");
-          }
-        });
-      });
-    }
-
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => dialog.close());
-    });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
     });
 
     /* ============================================================
@@ -4054,41 +3904,6 @@
 
     shortcuts = loadShortcuts();
     renderShortcuts();
-
-    document.querySelectorAll("[data-share]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        haptic(8);
-        const shareUrl = (() => {
-          const url = new URL(location.href);
-          url.search = "";
-          url.hash = "";
-          return url.href;
-        })();
-        const data = {
-          title: document.title,
-          text: "Quebra-Nozes 2026 · Dra. Carolina Martins",
-          url: shareUrl,
-        };
-        try {
-          if (navigator.share) {
-            await navigator.share(data);
-            track("share_page");
-            return;
-          }
-          if (navigator.clipboard) {
-            await navigator.clipboard.writeText(shareUrl);
-            const original = button.textContent;
-            button.textContent = "Link copiado";
-            window.setTimeout(() => {
-              button.textContent = original;
-            }, 1800);
-            track("share_page");
-            return;
-          }
-          window.prompt("Copie o link:", shareUrl);
-        } catch (_) { }
-      });
-    });
 
     /* ============================================================
        Mascote Quebra-Nozes

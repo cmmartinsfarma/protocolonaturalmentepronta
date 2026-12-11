@@ -465,11 +465,112 @@ async function serveStatic(req, res, rel) {
 }
 
 /* ============================================================
+   Endpoint de medição (sem cookies)
+   ============================================================ */
+
+const TRACK_DIR = path.resolve(ROOT, '..', 'data');
+const TRACK_UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        const error = new Error('payload grande demais');
+        error.statusCode = 413;
+        req.destroy();
+        reject(error);
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+function sanitizeUtm(value) {
+  const out = {};
+  if (!value || typeof value !== 'object') return out;
+  for (const key of TRACK_UTM_KEYS) {
+    const item = value[key];
+    if (typeof item === 'string' && item) out[key] = item.slice(0, 80);
+  }
+  return out;
+}
+
+async function trackEvent(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { Allow: 'POST', 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
+  let raw;
+  try {
+    raw = await readBody(req, 4096);
+  } catch (error) {
+    res.writeHead(error.statusCode || 400, { 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch (_) {
+    res.writeHead(400, { 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
+  const event = payload && typeof payload.event === 'string' ? payload.event : '';
+  if (!/^[a-z_]{1,40}$/.test(event)) {
+    res.writeHead(400, { 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
+  const record = {
+    at: new Date().toISOString(),
+    event,
+    path: String(payload.path || '').slice(0, 120),
+    os: ['ios', 'android', 'other'].includes(payload.os) ? payload.os : 'other',
+    utm: sanitizeUtm(payload.utm),
+  };
+
+  try {
+    const now = new Date();
+    const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+    await fsp.mkdir(TRACK_DIR, { recursive: true });
+    await fsp.appendFile(
+      path.join(TRACK_DIR, `events-${month}.jsonl`),
+      JSON.stringify(record) + '\n',
+      'utf8'
+    );
+  } catch (error) {
+    console.error('[track] falha ao gravar:', error.message);
+  }
+
+  res.writeHead(204, { 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+/* ============================================================
    Roteador
    ============================================================ */
 
 async function handle(req, res) {
   setSecurityHeaders(res);
+
+  // Staging nunca deve ser indexado.
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+  if (host.startsWith('staging.')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  const rawPath = String(req.url || '').split('?')[0];
+  if (rawPath === '/api/track' || rawPath === '/api/track/') {
+    return trackEvent(req, res);
+  }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');

@@ -121,9 +121,28 @@ presente. O fluxo fica: **NFC do chaveiro → `/q`** e **QR do papel → `/q/com
 
 - Página: `como-usar.html`, servida em `/q/como-usar` pelo `.html` implícito do servidor.
 - **Fora do gate**: abre antes da ativação, não grava cookie e não mostra o cupom.
-- `noindex,nofollow`; CTA "Ver o presente" aponta para `/q`.
+- `noindex,nofollow` + `canonical` para a URL de produção. O servidor ainda responde
+  `X-Robots-Tag: noindex, nofollow` em **todo** o host `staging.` (staging não é indexável).
+- **Abas Android/iPhone** com o padrão ARIA de tabs, seleção pelo user agent e setas do
+  teclado. Sem JavaScript, os dois blocos ficam visíveis e a CTA é um link comum.
+- Ilustrações `assets/nfc-android.webp` e `assets/nfc-iphone.webp` (640 × 360, `lazy`) e
+  QR de fallback `assets/qr-q.svg` gerado a partir do CTA com UTM.
+- Solução de problemas em `<details>` (funciona sem JS); impressão mostra os dois painéis.
 - QR do tutorial em `linktree/print/qr-tutorial/`: 30 mm, 33 módulos, correção Q, flocos de
   neve e medalhão. Testado em 20–30 mm, 150/300 dpi, desfoque e JPEG.
+
+## Medição sem cookies (`/api/track`)
+
+A página envia três eventos anônimos por `navigator.sendBeacon`: `view_instructions`,
+`click_cta` e `open_troubleshooting`.
+
+- Endpoint `POST /api/track` no `server.js`: aceita JSON até 4 KB, valida o evento e grava
+  uma linha por evento em `linktree/data/events-AAAA-MM.jsonl` (fora do docroot, no `.gitignore`).
+- Guarda só **evento, caminho, SO (`ios`/`android`/`other`) e UTM**. Sem cookie, sem IP e
+  sem referrer — a nota “Esta página não coleta dados pessoais” continua válida.
+- Em host estático (sem Node), o endpoint não existe e o beacon falha em silêncio; a
+  página não quebra.
+- O CTA carrega `?utm_source=nfc&utm_medium=keychain&utm_campaign=quebra-nozes-2026`.
 
 ## Janela de ativação (obrigatória)
 

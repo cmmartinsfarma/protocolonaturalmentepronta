@@ -14,22 +14,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>
     (() => {
-      const standalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        navigator.standalone === true;
       const params = new URLSearchParams(location.search);
-      const app = !params.has("full") && (params.get("app") === "1" || standalone);
-      document.documentElement.classList.toggle("is-app", app);
-      document.documentElement.classList.toggle("is-standalone", standalone);
-
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let seen = false;
       try {
         seen = sessionStorage.getItem("qn:overture") === "v1";
       } catch (_) { }
       const forced = params.get("overture");
-      const overture =
-        !app && !reduce && (forced === "1" || (forced !== "0" && !seen));
+      const overture = !reduce && (forced === "1" || (forced !== "0" && !seen));
       window.__qnOverture = overture;
       document.documentElement.classList.toggle("has-overture", overture);
     })();
@@ -651,255 +643,6 @@
       color: var(--ink-soft);
     }
 
-    /* Shortcuts */
-    .shortcuts {
-      background: linear-gradient(180deg, rgba(176, 138, 79, .045), transparent 42%);
-    }
-
-    .shortcuts__toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .is-app .shortcuts__toolbar .btn {
-      background: var(--burgundy);
-      border-color: var(--burgundy);
-      color: var(--cream);
-    }
-
-    .is-app .shortcuts__toolbar .btn:hover {
-      background: var(--oxblood-deep);
-      border-color: var(--oxblood-deep);
-    }
-
-    .shortcuts__count {
-      margin: 0;
-      font-size: .7rem;
-      font-weight: 500;
-      letter-spacing: .13em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-
-    .shortcuts__hint {
-      margin: -18px 0 18px;
-      font-size: .72rem;
-      line-height: 1.6;
-      color: var(--ink-soft);
-    }
-
-    .is-app .shortcuts__hint {
-      margin-top: 0;
-    }
-
-    .shortcuts__label {
-      font-family: var(--sans);
-      font-size: .58rem;
-      font-weight: 600;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-
-    .shortcuts__empty {
-      display: grid;
-      justify-items: center;
-      gap: 12px;
-      padding: clamp(32px, 6vw, 54px) 24px;
-      border: 1px solid var(--line-strong);
-      text-align: center;
-      background: rgba(176, 138, 79, .05);
-    }
-
-    .shortcuts__empty[hidden] {
-      display: none;
-    }
-
-    .shortcuts__star {
-      font-size: 1.6rem;
-      color: var(--gold);
-      line-height: 1;
-    }
-
-    .shortcuts__empty p {
-      margin: 0;
-      max-width: 40ch;
-      font-family: var(--serif);
-      font-size: clamp(1.25rem, 2vw, 1.6rem);
-      line-height: 1.25;
-    }
-
-    .shortcuts__suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .shortcuts__suggestions button {
-      min-height: 38px;
-      padding: 0 14px;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      font-size: .71rem;
-      font-weight: 500;
-      letter-spacing: .04em;
-      cursor: pointer;
-      transition: border-color .2s var(--ease), background .2s var(--ease);
-    }
-
-    .shortcuts__suggestions button:hover {
-      border-color: var(--oxblood);
-      background: rgba(126, 42, 48, .05);
-    }
-
-    .shortcuts__list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--line-strong);
-    }
-
-    .shortcuts__list[hidden] {
-      display: none;
-    }
-
-    .shortcut {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-      border-bottom: 1px solid var(--line);
-      transition: background .2s var(--ease);
-    }
-
-    .shortcut:hover {
-      background: rgba(176, 138, 79, .06);
-    }
-
-    .shortcut__main {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex: 1;
-      min-width: 0;
-      padding: 14px 6px;
-    }
-
-    .shortcut__avatar {
-      flex: 0 0 auto;
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--avatar, var(--oxblood));
-      color: var(--cream);
-      font-family: var(--serif);
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .shortcut__text {
-      display: grid;
-      min-width: 0;
-      gap: 1px;
-    }
-
-    .shortcut__text strong {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: .93rem;
-      font-weight: 500;
-      color: var(--ink);
-    }
-
-    .shortcut__text small {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: .68rem;
-      letter-spacing: .03em;
-      color: var(--ink-soft);
-    }
-
-    .shortcut__arrow {
-      margin-left: auto;
-      color: var(--ink-soft);
-      font-size: .9rem;
-    }
-
-    .shortcut__actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      padding-right: 4px;
-    }
-
-    .icon-btn {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 0;
-      background: transparent;
-      color: var(--ink-soft);
-      cursor: pointer;
-      transition: color .2s var(--ease), background .2s var(--ease);
-    }
-
-    .icon-btn:hover {
-      color: var(--oxblood);
-      background: rgba(126, 42, 48, .06);
-    }
-
-    .icon-btn svg {
-      width: 17px;
-      height: 17px;
-    }
-
-    .shortcuts__backup {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      margin-top: 18px;
-      font-size: .68rem;
-      color: var(--ink-soft);
-    }
-
-    .shortcuts__backup button {
-      padding: 0;
-      border: 0;
-      border-bottom: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--ink-soft);
-      font-size: .68rem;
-      cursor: pointer;
-    }
-
-    .shortcuts__backup button:hover {
-      border-color: var(--ink);
-      color: var(--ink);
-    }
-
-    .shortcuts__backup span {
-      margin-left: auto;
-    }
-
-    .shortcuts__backup.is-empty button {
-      display: none;
-    }
-
-    .shortcuts__backup.is-empty span {
-      margin-left: 0;
-    }
-
     /* Sponsor strip */
     .sponsor-strip {
       padding: 26px 0;
@@ -1213,125 +956,6 @@
     }
 
     /* ============================================================
-       Dialog
-       ============================================================ */
-    dialog {
-      width: min(440px, calc(100vw - 32px));
-      max-width: 440px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-    }
-
-    dialog::backdrop {
-      background: rgba(33, 27, 24, .56);
-      backdrop-filter: blur(4px);
-    }
-
-    .dialog__card {
-      padding: 28px;
-      background: var(--paper);
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 34px 90px -34px rgba(0, 0, 0, .55);
-    }
-
-    .dialog__head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .dialog__head h2 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: 1.75rem;
-      font-weight: 500;
-      line-height: 1.1;
-    }
-
-    .dialog__close {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      cursor: pointer;
-      font-size: 1.1rem;
-      line-height: 1;
-    }
-
-    .dialog__close:hover {
-      border-color: var(--ink);
-    }
-
-    .dialog__card ol {
-      margin: 20px 0 0;
-      padding-left: 20px;
-      color: var(--ink-soft);
-      font-size: .9rem;
-      line-height: 1.7;
-    }
-
-    .dialog__card li {
-      margin-bottom: 10px;
-    }
-
-    .dialog__card strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .dialog__card label {
-      display: grid;
-      gap: 7px;
-      margin-top: 16px;
-      font-size: .64rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-
-    .dialog__card input {
-      width: 100%;
-      min-height: 46px;
-      padding: 10px 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 0;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 1rem;
-      letter-spacing: normal;
-      text-transform: none;
-    }
-
-    .dialog__card input:focus {
-      outline: none;
-      border-color: var(--oxblood);
-      box-shadow: 0 0 0 2px rgba(126, 42, 48, .12);
-    }
-
-    .form-error {
-      margin: 12px 0 0;
-      font-size: .78rem;
-      color: var(--oxblood);
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    .form-actions .btn--ghost {
-      min-height: 44px;
-    }
-
-    /* ============================================================
        Motion
        ============================================================ */
     @media (prefers-reduced-motion: no-preference) {
@@ -1450,19 +1074,6 @@
 
       .keep__mark {
         font-size: 2.6rem;
-      }
-
-      .shortcuts__toolbar {
-        align-items: stretch;
-      }
-
-      .shortcuts__toolbar .btn {
-        width: 100%;
-      }
-
-      .shortcuts__backup span {
-        margin-left: 0;
-        width: 100%;
       }
 
       .sponsor-strip__inner {
@@ -2060,10 +1671,6 @@
       }
     }
 
-    .is-app .finale {
-      display: none;
-    }
-
     .night h2 {
       color: var(--cream);
     }
@@ -2180,26 +1787,6 @@
       font-size: .72rem;
     }
 
-    .shortcuts__backup {
-      font-size: .75rem;
-    }
-
-    .shortcuts__backup button {
-      font-size: .75rem;
-    }
-
-    .shortcut__text small {
-      font-size: .75rem;
-    }
-
-    .shortcuts__empty p {
-      line-height: 1.3;
-    }
-
-    .dialog__card label {
-      font-size: .72rem;
-    }
-
     .footer {
       font-size: .76rem;
     }
@@ -2215,27 +1802,6 @@
     /* O cuidado */
     .care__item>span {
       display: none;
-    }
-
-    /* Atalhos */
-    .shortcuts {
-      background: linear-gradient(180deg, rgba(176, 138, 79, .04), transparent 38%);
-    }
-
-    .shortcuts__empty {
-      border-style: solid;
-      border-color: var(--line);
-      background: rgba(255, 255, 255, .18);
-    }
-
-    .shortcut__avatar {
-      box-shadow: inset 0 0 0 1px rgba(255, 248, 243, .25);
-    }
-
-    .shortcut__text strong {
-      font-family: var(--serif);
-      font-size: 1.08rem;
-      font-weight: 500;
     }
 
     /* Patrocínio */
@@ -2358,37 +1924,8 @@
         font-size: .7rem;
       }
 
-      .icon-btn {
-        width: 44px;
-        height: 44px;
-      }
-
-      .shortcuts__suggestions button {
-        min-height: 44px;
-      }
-
-      .shortcuts__suggestions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        width: 100%;
-      }
-
-      .dialog__close {
-        width: 44px;
-        height: 44px;
-      }
-
-      .shortcuts__backup button {
-        padding: 10px 0;
-      }
-
       .sponsor-strip a {
         padding-block: 10px;
-      }
-
-      .dialog__card {
-        max-height: 90dvh;
-        overflow-y: auto;
       }
 
       .program-band__grid {
@@ -2774,171 +2311,11 @@
       opacity: 1;
     }
 
-    .shortcut--new {
-      animation: shortcutIn .5s var(--ease) both;
-    }
-
-    @keyframes shortcutIn {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    .is-app .progress {
-      display: none;
-    }
-
     @media (prefers-reduced-motion: reduce) {
 
       .night__curtain,
       .night__spot {
         display: none;
-      }
-    }
-
-    /* ============================================================
-       Modo app (PWA instalada)
-       ============================================================ */
-    .app-bar,
-    .app-offer,
-    .app-return {
-      display: none;
-    }
-
-    .is-app .hero,
-    .is-app .program-band,
-    .is-app .gift,
-    .is-app .night,
-    .is-app .sponsor-strip {
-      display: none;
-    }
-
-    .is-app .app-bar {
-      display: block;
-      border-bottom: 1px solid var(--line-strong);
-    }
-
-    .app-bar__inner {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      padding: clamp(20px, 3vw, 30px) 0 clamp(16px, 2.5vw, 22px);
-    }
-
-    .app-bar__title {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(1.9rem, 4vw, 2.8rem);
-      font-weight: 400;
-      line-height: 1;
-      letter-spacing: -.02em;
-    }
-
-    .app-bar__sub {
-      max-width: 52ch;
-      margin: 8px 0 0;
-      font-size: .9rem;
-      line-height: 1.6;
-      color: var(--ink-soft);
-    }
-
-    .app-bar__event {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--line-strong);
-      font-size: .7rem;
-      font-weight: 600;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--oxblood);
-    }
-
-    .app-bar__event:hover {
-      border-color: var(--oxblood);
-    }
-
-    .is-app .shortcuts {
-      border-top: 0;
-      padding-top: clamp(18px, 3vw, 28px);
-      padding-bottom: calc(104px + env(safe-area-inset-bottom));
-    }
-
-    .is-app .shortcuts .section__head {
-      display: none;
-    }
-
-    .is-app .app-offer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-top: 22px;
-      padding: 14px 16px;
-      border: 1px solid var(--line-strong);
-      background: rgba(176, 138, 79, .06);
-      font-size: .78rem;
-      color: var(--ink-soft);
-    }
-
-    .app-offer strong {
-      font-family: var(--serif);
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: var(--oxblood);
-    }
-
-    .app-offer>span:last-child {
-      font-size: .68rem;
-      font-weight: 600;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--oxblood);
-      white-space: nowrap;
-    }
-
-    .is-app .mascot {
-      display: none;
-    }
-
-    .is-app .sticky {
-      transform: none;
-    }
-
-    .is-standalone:not(.is-app) .app-return {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 7px;
-      font-size: .62rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--oxblood);
-    }
-
-    @media (max-width: 720px) {
-      .app-bar__inner {
-        align-items: flex-start;
-      }
-
-      .app-bar__event {
-        min-height: 40px;
-      }
-
-      .app-offer>span:last-child {
-        width: 100%;
       }
     }
 
@@ -3266,7 +2643,6 @@
       <div class="event-title">
         <span>Festival 2026</span>
         <strong>O Quebra-Nozes</strong>
-        <a class="app-return" href="./?app=1">Meus atalhos <span aria-hidden="true">←</span></a>
       </div>
     </div>
   </header>
@@ -3347,67 +2723,6 @@
           Procedimento estético indicado após avaliação individual. Desconto não cumulativo com outras promoções e sem
           procedimentos adicionais.
         </p>
-      </div>
-    </section>
-
-    <!-- MODO APP -->
-    <div class="app-bar">
-      <div class="wrap app-bar__inner">
-        <div>
-          <h1 class="app-bar__title">Seus atalhos</h1>
-          <p class="app-bar__sub">Seu porta-links. Salve o que usa todos os dias.</p>
-        </div>
-        <a class="app-bar__event" href="./?full=1">Ver a lembrança <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-
-    <!-- ATALHOS -->
-    <section class="section shortcuts" id="atalhos" aria-labelledby="titulo-atalhos">
-      <div class="wrap">
-        <header class="section__head">
-          <span class="num">II</span>
-          <h2 id="titulo-atalhos">Seus atalhos</h2>
-          <p>Seu porta-links: salve o WhatsApp, o Instagram, o site da clínica e o que mais usar.</p>
-        </header>
-
-        <p class="shortcuts__hint">Cole o link, dê um nome e pronto. Fica salvo só neste aparelho.</p>
-
-        <div class="shortcuts__toolbar">
-          <p class="shortcuts__count" id="shortcuts-count">0 atalhos salvos</p>
-          <button class="btn btn--ghost btn--sm" type="button" data-add-shortcut>
-            Adicionar atalho
-          </button>
-        </div>
-
-        <div class="shortcuts__empty" id="shortcuts-empty">
-          <span class="shortcuts__star" aria-hidden="true">✦</span>
-          <p>Ainda não há atalhos.</p>
-          <span class="shortcuts__label">Comece com:</span>
-          <div class="shortcuts__suggestions">
-            <button type="button" data-suggest data-title="WhatsApp da Carolina"
-              data-url="https://wa.me/5516992133717">WhatsApp</button>
-            <button type="button" data-suggest data-title="Instagram da Carolina"
-              data-url="https://www.instagram.com/dracarolmmartins/">Instagram</button>
-            <button type="button" data-suggest data-title="Site da Carolina"
-              data-url="https://dracarolinamartins.com/">Site</button>
-            <button type="button" data-suggest data-title="Ligar para a clínica"
-              data-url="tel:+5516992133717">Ligar</button>
-          </div>
-        </div>
-
-        <ul class="shortcuts__list" id="shortcuts-list" hidden></ul>
-
-        <div class="shortcuts__backup">
-          <button type="button" data-export-shortcuts data-event="backup_export">Exportar backup</button>
-          <button type="button" data-import-shortcuts>Importar backup</button>
-          <input type="file" id="shortcuts-import" accept="application/json" hidden>
-          <span>Seus atalhos ficam só neste aparelho.</span>
-        </div>
-
-        <a class="app-offer" href="./?full=1#presente">
-          <span><strong><span data-bind="desconto">10%</span></strong> na sua primeira limpeza</span>
-          <span>Ver o presente <span aria-hidden="true">→</span></span>
-        </a>
       </div>
     </section>
 
@@ -3495,27 +2810,6 @@
     </div>
   </div>
 
-  <dialog id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
-    <form class="dialog__card" id="shortcut-form" novalidate>
-      <div class="dialog__head">
-        <h2 id="shortcut-dialog-title">Adicionar atalho</h2>
-        <button class="dialog__close" type="button" data-close-shortcut aria-label="Fechar">×</button>
-      </div>
-      <label for="shortcut-name">Título
-        <input id="shortcut-name" name="name" type="text" maxlength="60" placeholder="Ex.: Farmácia" autocomplete="off">
-      </label>
-      <label for="shortcut-url">Link
-        <input id="shortcut-url" name="url" type="text" inputmode="url" placeholder="https://..." autocomplete="off"
-          required>
-      </label>
-      <p class="form-error" id="shortcut-error" role="alert" hidden></p>
-      <div class="form-actions">
-        <button class="btn btn--ghost" type="button" data-close-shortcut>Cancelar</button>
-        <button class="btn btn--primary" type="submit">Salvar</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
     /* ============================================================
        Configuração rápida
@@ -3583,329 +2877,6 @@
     }
 
     /* ============================================================
-       Atalhos pessoais
-       ============================================================ */
-    const SHORTCUTS_KEY = "qn:atalhos:v1";
-    const shortcutDialog = document.getElementById("shortcut-dialog");
-    const shortcutForm = document.getElementById("shortcut-form");
-    const shortcutName = document.getElementById("shortcut-name");
-    const shortcutUrl = document.getElementById("shortcut-url");
-    const shortcutError = document.getElementById("shortcut-error");
-    const shortcutTitle = document.getElementById("shortcut-dialog-title");
-    const shortcutsList = document.getElementById("shortcuts-list");
-    const shortcutsEmpty = document.getElementById("shortcuts-empty");
-    const shortcutsCount = document.getElementById("shortcuts-count");
-    const shortcutsBackup = document.querySelector(".shortcuts__backup");
-    const importInput = document.getElementById("shortcuts-import");
-
-    const AVATAR_COLORS = ["#5C101C", "#B08A4F", "#5F4B44", "#7A3B36", "#6B5B3E"];
-    let shortcuts = [];
-    let editingId = null;
-    let lastAddedId = null;
-
-    function loadShortcuts() {
-      try {
-        const raw = localStorage.getItem(SHORTCUTS_KEY);
-        if (!raw) return [];
-        const data = JSON.parse(raw);
-        if (!data || !Array.isArray(data.items)) return [];
-        return data.items.filter(
-          (item) => item &&
-            typeof item.title === "string" &&
-            typeof item.url === "string" &&
-            /^(https?:\/\/|tel:|mailto:)/i.test(item.url)
-        );
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function persistShortcuts() {
-      try {
-        localStorage.setItem(SHORTCUTS_KEY, JSON.stringify({ v: 1, items: shortcuts }));
-      } catch (_) {
-        // Modo privado ou storage cheio: segue em memória nesta visita.
-      }
-      renderShortcuts();
-    }
-
-    function normalizeUrl(value) {
-      let raw = String(value || "").trim();
-      if (!raw) return null;
-      if (/^(tel|mailto):/i.test(raw)) {
-        try {
-          const url = new URL(raw);
-          if (url.protocol === "tel:" || url.protocol === "mailto:") return url.href;
-        } catch (_) { }
-        return null;
-      }
-      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
-      try {
-        const url = new URL(raw);
-        if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-        return url.href;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function hostLabel(url) {
-      if (/^tel:/i.test(url)) return "Telefone";
-      if (/^mailto:/i.test(url)) return "E-mail";
-      try {
-        return new URL(url).hostname.replace(/^www\./, "");
-      } catch (_) {
-        return url;
-      }
-    }
-
-    function avatarLetter(item) {
-      const base = (item.title || hostLabel(item.url) || "?").trim();
-      return (Array.from(base)[0] || "?").toUpperCase();
-    }
-
-    function avatarColor(item) {
-      const base = hostLabel(item.url) || item.title || "";
-      let sum = 0;
-      for (let i = 0; i < base.length; i++) sum += base.charCodeAt(i);
-      return AVATAR_COLORS[sum % AVATAR_COLORS.length];
-    }
-
-    function iconPath(path) {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("fill", "none");
-      svg.setAttribute("stroke", "currentColor");
-      svg.setAttribute("stroke-width", "1.6");
-      svg.setAttribute("stroke-linecap", "round");
-      svg.setAttribute("stroke-linejoin", "round");
-      svg.setAttribute("aria-hidden", "true");
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", path);
-      svg.appendChild(p);
-      return svg;
-    }
-
-    function renderShortcuts() {
-      shortcutsList.innerHTML = "";
-      const hasItems = shortcuts.length > 0;
-      shortcutsEmpty.hidden = hasItems;
-      shortcutsList.hidden = !hasItems;
-      shortcutsCount.textContent =
-        `${shortcuts.length} ${shortcuts.length === 1 ? "atalho salvo" : "atalhos salvos"}`;
-      shortcutsCount.hidden = !hasItems;
-      shortcutsBackup.classList.toggle("is-empty", !hasItems);
-
-      shortcuts.forEach((item) => {
-        const li = document.createElement("li");
-        li.className = "shortcut";
-        if (item.id === lastAddedId) {
-          li.classList.add("shortcut--new");
-          lastAddedId = null;
-        }
-
-        const link = document.createElement("a");
-        link.className = "shortcut__main";
-        link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.addEventListener("click", () => track("shortcut_open"));
-
-        const avatar = document.createElement("span");
-        avatar.className = "shortcut__avatar";
-        avatar.style.setProperty("--avatar", avatarColor(item));
-        avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = avatarLetter(item);
-
-        const text = document.createElement("span");
-        text.className = "shortcut__text";
-        const strong = document.createElement("strong");
-        strong.textContent = item.title;
-        const small = document.createElement("small");
-        small.textContent = hostLabel(item.url);
-        text.append(strong, small);
-
-        const arrow = document.createElement("span");
-        arrow.className = "shortcut__arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "→";
-
-        link.append(avatar, text, arrow);
-
-        const actions = document.createElement("div");
-        actions.className = "shortcut__actions";
-
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "icon-btn";
-        edit.setAttribute("aria-label", `Editar ${item.title}`);
-        edit.appendChild(iconPath("M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Zm9.5-13.5 4 4"));
-        edit.addEventListener("click", () => openShortcutDialog(item));
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "icon-btn";
-        del.setAttribute("aria-label", `Excluir ${item.title}`);
-        del.appendChild(iconPath("M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"));
-        del.addEventListener("click", () => {
-          if (!confirm(`Excluir "${item.title}"?`)) return;
-          shortcuts = shortcuts.filter((s) => s.id !== item.id);
-          track("shortcut_delete");
-          haptic(6);
-          persistShortcuts();
-        });
-
-        actions.append(edit, del);
-        li.append(link, actions);
-        shortcutsList.appendChild(li);
-      });
-    }
-
-    function openShortcutDialog(item) {
-      editingId = item ? item.id : null;
-      shortcutTitle.textContent = item ? "Editar atalho" : "Adicionar atalho";
-      shortcutName.value = item ? item.title : "";
-      shortcutUrl.value = item ? item.url : "";
-      shortcutError.hidden = true;
-      shortcutError.textContent = "";
-      shortcutDialog.showModal();
-      shortcutName.focus();
-    }
-
-    function closeShortcutDialog() {
-      shortcutDialog.close();
-      editingId = null;
-      shortcutForm.reset();
-      shortcutError.hidden = true;
-      shortcutError.textContent = "";
-    }
-
-    shortcutForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const normalized = normalizeUrl(shortcutUrl.value);
-      if (!normalized) {
-        shortcutError.textContent = "Informe um link válido (https://, tel: ou mailto:).";
-        shortcutError.hidden = false;
-        shortcutUrl.focus();
-        return;
-      }
-
-      const title = (shortcutName.value.trim() || hostLabel(normalized)).slice(0, 60);
-
-      if (editingId) {
-        const item = shortcuts.find((s) => s.id === editingId);
-        if (item) {
-          item.title = title;
-          item.url = normalized;
-        }
-        track("shortcut_edit");
-      } else {
-        shortcuts.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          title,
-          url: normalized
-        });
-        lastAddedId = shortcuts[shortcuts.length - 1].id;
-        haptic(10);
-        track("shortcut_add");
-      }
-
-      persistShortcuts();
-      closeShortcutDialog();
-    });
-
-    document.querySelectorAll("[data-add-shortcut]").forEach((btn) => {
-      btn.addEventListener("click", () => openShortcutDialog(null));
-    });
-
-    document.querySelectorAll("[data-suggest]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const normalized = normalizeUrl(btn.dataset.url);
-        if (!normalized) return;
-        shortcuts.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          title: (btn.dataset.title || hostLabel(normalized)).slice(0, 60),
-          url: normalized
-        });
-        lastAddedId = shortcuts[shortcuts.length - 1].id;
-        haptic(10);
-        track("shortcut_add");
-        persistShortcuts();
-      });
-    });
-
-    document.querySelectorAll("[data-close-shortcut]").forEach((btn) => {
-      btn.addEventListener("click", closeShortcutDialog);
-    });
-    shortcutDialog.addEventListener("click", (event) => {
-      if (event.target === shortcutDialog) closeShortcutDialog();
-    });
-
-    document.querySelectorAll("[data-export-shortcuts]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!shortcuts.length) return;
-        const blob = new Blob(
-          [JSON.stringify({ v: 1, items: shortcuts }, null, 2)],
-          { type: "application/json" }
-        );
-        const link = document.createElement("a");
-        const objectUrl = URL.createObjectURL(blob);
-        link.href = objectUrl;
-        link.download = "meus-atalhos-quebra-nozes.json";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      });
-    });
-
-    document.querySelectorAll("[data-import-shortcuts]").forEach((btn) => {
-      btn.addEventListener("click", () => importInput.click());
-    });
-
-    importInput.addEventListener("change", () => {
-      const file = importInput.files && importInput.files[0];
-      if (!file) return;
-      if (file.size > 200 * 1024) {
-        alert("Esse arquivo é grande demais. Use um backup exportado por esta página.");
-        importInput.value = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result));
-          const items = Array.isArray(data) ? data : data.items;
-          if (!Array.isArray(items)) throw new Error("formato inválido");
-          const existing = new Set(shortcuts.map((s) => s.url));
-          let added = 0;
-          items.forEach((item) => {
-            if (shortcuts.length >= 100) return;
-            if (!item || typeof item.title !== "string" || typeof item.url !== "string") return;
-            const normalized = normalizeUrl(item.url);
-            if (!normalized || existing.has(normalized)) return;
-            shortcuts.push({
-              id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-              title: (item.title.trim() || hostLabel(normalized)).slice(0, 60),
-              url: normalized
-            });
-            existing.add(normalized);
-            added++;
-          });
-          persistShortcuts();
-          if (added > 0) track("backup_import");
-          else alert("Nenhum atalho novo encontrado no arquivo.");
-        } catch (_) {
-          alert("Não consegui ler esse arquivo. Use um backup exportado por esta página.");
-        } finally {
-          importInput.value = "";
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    shortcuts = loadShortcuts();
-    renderShortcuts();
-
-    /* ============================================================
        Mascote Quebra-Nozes
        ============================================================ */
     (() => {
@@ -3917,7 +2888,6 @@
       const states = [
         { el: document.querySelector(".hero"), text: "Boa noite. A casa é sua.", tilt: -4, left: 4, right: -4 },
         { el: document.getElementById("presente"), text: "A Dra. deixou um presente.", tilt: 3, left: 6, right: -55 },
-        { el: document.getElementById("atalhos"), text: "Seus links, a um toque.", tilt: -2, left: 38, right: -6 },
         { el: document.getElementById("finale"), text: "Até a próxima.", tilt: 8, left: 24, right: -24 }
       ].filter((state) => state.el);
 
@@ -4049,7 +3019,6 @@
     (() => {
       const host = document.querySelector("[data-snowfall]");
       if (!host) return;
-      if (document.documentElement.classList.contains("is-app")) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       let loading = false;

@@ -1,5 +1,5 @@
 /* Quebra-Nozes 2026 — cache mínimo da lembrança */
-const CACHE = "qn-2026-v12";
+const CACHE = "qn-2026-v13";
 const ASSETS = [
   "./",
   "./index.html",

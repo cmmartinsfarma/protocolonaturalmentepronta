@@ -48,37 +48,21 @@ A página segue o cartaz do evento: azul-meia-noite, veludo bordô, dourado e pa
 A página está com `noindex,nofollow` no HTML e recebe `X-Robots-Tag: noindex, nofollow`
 do servidor. Ela não deve aparecer no Google e não deve ser compartilhada como link público.
 
-## Atalhos pessoais
-
-A seção **Seus atalhos** é funcional e local:
-
-- Adicionar, editar e excluir links.
-- Instruções curtas de uso no topo da seção e sugestões iniciais de WhatsApp, Instagram, site e ligação.
-- Dados em `localStorage`, chave `qn:atalhos:v1`. Nada vai para servidor.
-- Exportar backup em `meus-atalhos-quebra-nozes.json` e importar em outro aparelho; os botões aparecem depois do primeiro atalho salvo.
-- Para zerar: limpar os dados do site no navegador ou rodar `localStorage.removeItem("qn:atalhos:v1")` no console.
-
-O avatar é gerado pela inicial do título, sem chamada a serviço de favicon.
-
 ## Modo app (PWA)
 
 Os botões **"Instalar como app"** e **"Compartilhar página"** foram removidos: a página
 não deve ser divulgada como link público. O manifest e o service worker continuam no ar,
-então quem quiser ainda pode instalar pelo menu do navegador — o modo app segue funcionando.
+então quem quiser ainda pode instalar pelo menu do navegador — a página abre no modo
+standalone, exatamente igual ao navegador.
 
-- A PWA instalada abre em `?app=1`, direto em **“Seus atalhos”**.
-- O link **“Ver a lembrança”** abre `?full=1`, a página completa do evento.
-- Na página completa instalada, aparece **“Meus atalhos”** no cabeçalho para voltar.
-- `manifest.shortcuts` (Android, long-press do ícone): **Meus atalhos**, **Ver o presente**, **Realização**.
-- O modo app esconde hero, programa, oferta e finale; mostra atalhos, a faixa de 10% e o rodapé.
-- A navegação normal em `/q/` continua sendo a página completa do evento.
+- `manifest.start_url` é a própria página (`./`); não existe mais modo `?app=1`.
+- `manifest.shortcuts` (Android, long-press do ícone): **Ver o presente** e **Realização**.
 
 ## Abertura de cortina
 
 A primeira visita da sessão abre com uma cortina de veludo bordô e o título do festival em dourado. A cortina se abre sozinha em ~1,8s (ou com um toque), e o hero entra logo depois.
 
 - aparece uma vez por sessão (`sessionStorage["qn:overture"] = "v1"`);
-- nunca aparece no modo app (`?app=1`);
 - desligada com `prefers-reduced-motion`;
 - `?overture=1` força a abertura e `?overture=0` desliga, para testar;
 - roda num script próprio, logo após a cortina, para não depender do restante do JavaScript.
@@ -103,7 +87,7 @@ O hero usa o retrato original em `assets/carolina.webp`, sem tratamento de cor. 
 
 O mascote usa o Quebra-Nozes fotorrealista em `assets/nutcracker-ultra.webp`, gerado a partir da descrição do personagem e recortado com fundo transparente. `assets/nutcracker.svg` fica como versão vetorial de reserva.
 
-- mensagem e inclinação mudam por seção (boas-vindas, oferta, atalhos, finale);
+- mensagem e inclinação mudam por seção (boas-vindas, oferta, finale);
 - no desktop, a mensagem aparece como uma nota de papel ao lado do boneco;
 - em telas até 1200px ele aparece por ~3,6s a cada seção e some; no celular fica só o boneco, sem balão, para não cobrir o texto;
 - respeita `prefers-reduced-motion` e fica oculto para leitores de tela (`aria-hidden`).
@@ -113,13 +97,13 @@ O mascote usa o Quebra-Nozes fotorrealista em `assets/nutcracker-ultra.webp`, ge
 O mobile é a superfície principal (toque NFC). A página prioriza:
 
 - Um único CTA no hero, “Ver o presente”; o agendamento fica no cupom e no sticky.
-- Sem botões de instalar/compartilhar; a seção de atalhos abre direto nos links salvos.
+- Sem botões de instalar/compartilhar e sem a seção de atalhos salvos.
 - Data e sessões na faixa de programa, logo abaixo.
 - Faixa de programa em duas colunas.
-- Alvos de toque de 44px nos atalhos, sugestões, diálogo e links secundários.
+- Alvos de toque de 44px nos links e CTA.
 - Sticky de agendamento acessível e com `safe-area`.
 - Retrato reduzido para encurtar o primeiro scroll.
-- Fluxo enxuto: oferta → atalhos → finale → rodapé. "O cuidado" e o card "Guarde esta página" foram removidos.
+- Fluxo enxuto: oferta → finale → rodapé. "O cuidado", a seção de atalhos e o card "Guarde esta página" foram removidos.
 
 ## Chaveiro
 

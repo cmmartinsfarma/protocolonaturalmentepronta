@@ -34,4 +34,4 @@ O brief do MCP menciona Tailwind v4, mas a fonte devolvida não usa classes Tail
 - Cor dourada `#D2AE6C` via `data-color`; o branco sumiria no pergaminho. No escuro, vira neve de palco.
 - 360 flocos no desktop e 180 no celular, tamanho 2–4,5 e opacidade 20–60%, para manter a leveza no toque.
 - O loader em `index.html` baixa `assets/snowfall.js?v=4` depois que a página fica ociosa (`requestIdleCallback`), sem competir com o primeiro paint.
-- Não roda no modo app (`?app=1`) nem com `prefers-reduced-motion: reduce`.
+- Não roda com `prefers-reduced-motion: reduce`.

@@ -19,6 +19,13 @@ DirectoryIndex index.html
   # Remove www (redireciona www.dracarolinamartins.com -> dracarolinamartins.com)
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # URL sem extensão (.html implícito), igual ao servidor Node e ao cleanUrls.
+  # Ex.: /q/como-usar -> /q/como-usar.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
 </IfModule>
 
 # --- Página de erro ---------------------------------------------------------
@@ -31,6 +38,10 @@ ErrorDocument 404 /404.html
   RewriteRule \.tsx$ - [F,L]
   RewriteRule \.mjs$ - [F,L]
   RewriteRule ^q/originkit(/|$) - [F,L]
+  # Arquivos do app Node (quando o servidor estático responde, não devem sair)
+  RewriteRule ^server\.js$ - [F,L]
+  RewriteRule ^package(-lock)?\.json$ - [F,L]
+  RewriteRule ^q/locked\.html$ - [F,L]
 </IfModule>
 
 # --- Headers de segurança ---------------------------------------------------

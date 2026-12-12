@@ -56,9 +56,18 @@
 
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   var mobileMQ = window.matchMedia('(max-width: 860px)');
+  var editing = /[?&]edit/.test(location.search);
   var lazyVideos = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
 
-  if (reduce || saveData) {
+  if (editing) {
+    /* Com ?edit o editor precisa do vídeo de verdade para posicionar o recorte. */
+    lazyVideos.forEach(function (v) {
+      v.src = (mobileMQ.matches && v.dataset.srcMobile) || v.dataset.src;
+      v.loop = true;
+      v.muted = true;
+      v.play().catch(function () {});
+    });
+  } else if (reduce || saveData) {
     /* Só o poster: nenhum .mp4 é baixado. */
     lazyVideos.forEach(function (v) {
       v.removeAttribute('data-src');

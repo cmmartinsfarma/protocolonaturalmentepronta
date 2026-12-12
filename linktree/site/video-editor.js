@@ -8,10 +8,11 @@
 (function () {
   'use strict';
 
-  // Ferramenta apenas de desenvolvimento. Em produção o editor não carrega,
-  // então o painel de ?edit nunca aparece para o público.
+  // Ferramenta apenas de desenvolvimento/staging. Em produção o editor não
+  // carrega, então o painel de ?edit nunca aparece para o público.
   var HOST = (location.hostname || '').toLowerCase();
-  if (HOST !== 'localhost' && HOST !== '127.0.0.1') return;
+  var DEV = HOST === 'localhost' || HOST === '127.0.0.1' || HOST === 'staging.dracarolinamartins.com';
+  if (!DEV) return;
 
   var cfg = window.VIDEOS || {};
 

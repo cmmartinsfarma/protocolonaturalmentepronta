@@ -144,8 +144,8 @@ abertura do presente (quando grava o cookie), com a UTM da URL.
   uma linha por evento em `linktree/data/events-AAAA-MM.jsonl` (fora do docroot, no `.gitignore`).
 - Guarda só **evento, caminho, SO (`ios`/`android`/`other`) e UTM**. Sem cookie, sem IP e
   sem referrer — a nota “Esta página não coleta dados pessoais” continua válida.
-- Em host estático (sem Node), o endpoint não existe e o beacon falha em silêncio; a
-  página não quebra. O `gift_open` também só existe com Node.
+- Em produção o endpoint é PHP (`api/track.php`); na staging é o `server.js`. Se o host
+  não executar PHP nem Node, o beacon falha em silêncio e a página não quebra.
 - Requisições de bots/prévias (`facebookexternalhit`, `whatsapp`, `bot`, …) não entram no
   `gift_open`.
 
@@ -187,42 +187,54 @@ O `/q` só abre o presente dentro de uma janela de datas. Quem entra depois prec
 cookie gravado no evento; sem cookie, recebe a tela **“Ativação encerrada”** (arquivo
 `locked.html`), com o WhatsApp da clínica para validar casos legítimos.
 
-- Implementado em `linktree/server.js` (gate no servidor, não no navegador).
-- Janela: variável `QN_ACTIVATION_END` (ISO-8601 com offset). Padrão:
-  `2026-12-19T23:59:59-03:00`. Para estender, basta alterar a variável e reiniciar o app.
-- Cookie: `qn2026_activated=1`, 60 dias, `HttpOnly`, `SameSite=Lax`, `Secure` em HTTPS.
-  Sem dados pessoais — a nota “Esta página não coleta dados pessoais” continua válida.
+Existem **duas implementações do mesmo gate**, porque os hosts são diferentes:
+
+| Ambiente | Arquivo | Configuração |
+| --- | --- | --- |
+| Produção (`dracarolinamartins.com`) | `q/index.php` (PHP 8.3) | constantes `ACTIVATION_END` e `PREVIEW_KEY` no topo do arquivo |
+| Staging (`staging.`) | `server.js` (Node) | variáveis `QN_ACTIVATION_END` e `QN_PREVIEW_KEY` |
+
+- Em produção, `/q` responde **301 → `/q/`** (redirecionamento de diretório do servidor,
+  comum em PHP); a query é preservada, então `?utm_source=…&t=…` chega intacta.
+- `/q/` executa `index.php`, que decide entre `index.html` (liberado) e `locked.html`
+  (bloqueado) e lê os arquivos do disco. `/q/index.html` e `/q/locked.html` respondem
+  **403** para acesso direto.
+- Janela: `2026-12-19T23:59:59-03:00`. Para estender, edite `ACTIVATION_END` em
+  `q/index.php` e faça deploy (~1 min). No Node, é a env `QN_ACTIVATION_END`.
+- Cookie: `qn2026_activated=1`, 60 dias, `HttpOnly`, `SameSite=Lax`, `Secure`.
+  Sem dados pessoais.
 - Resposta bloqueada: status `403`, header `X-QN-Locked: 1` e `Cache-Control: no-store`.
   O cupom não vai no HTML entregue.
-- Teste os dois estados sem esperar a data:
-  `?preview_state=locked&key=CHAVE` e `?preview_state=active&key=CHAVE`
-  (`CHAVE` = variável `QN_PREVIEW_KEY`).
-- Diagnóstico: `GET /__q-status?key=CHAVE` devolve `now`, `end`, `window`, `cookie`,
-  `allowed` e `source`.
-- **Sempre mantenha `QN_ACTIVATION_END` e `CONFIG.eventoFim` com o mesmo valor.**
+- Preview sem esperar a data: `?preview_state=locked&key=CHAVE` e
+  `?preview_state=active&key=CHAVE`. No PHP, `PREVIEW_KEY` está **vazio** (preview
+  desligado); se definir, o valor fica no repositório — mantenha o repo privado.
+- Diagnóstico `/__q-status` existe só na versão Node (staging).
+- **Sempre mantenha `ACTIVATION_END`/`QN_ACTIVATION_END` e `CONFIG.eventoFim` iguais.**
 
 ## Deploy
 
-O site é servido por um app Node sem dependências (`linktree/site/server.js`). A pasta
-`linktree/site` é, ao mesmo tempo, o **docroot** e a **raiz do app** na Hostinger
-(é onde o build roda e encontra o `package.json`). No hPanel → Node.js:
+A pasta `linktree/site` é o **docroot** do domínio. O Git deploy da Hostinger publica o
+repositório e o site responde de duas formas:
 
-- **Diretório raiz do app:** `linktree/site`.
-- **Arquivo de inicialização:** `server.js`.
-- **Instalação:** `npm install` · **Build:** `npm run build` (só gera o `config.js`).
-- **Variáveis:** `QN_ACTIVATION_END`, `QN_PREVIEW_KEY`, `SHEET_ID` (linktree) e, se quiser,
-  `SHEET_LINKS`, `SHEET_CONFIG`, `RANGE_LINKS`, `RANGE_CONFIG`.
-- Sem `SHEET_ID` na env, o build preserva o ID já versionado em
-  `linktree/config.js` — nada de publicar a planilha vazia.
-- O `.htaccess` desta pasta deixa de valer quando o Node atende: os headers de segurança,
-  cache e as restrições (`README.md`, `.mjs`, `.tsx`, `q/originkit`, `server.js`,
-  `package.json`, `node_modules`) estão replicados no `server.js`.
+- **Produção:** estático + **PHP 8.3**. Não precisa de app Node.
+  - `/q` → 301 → `/q/` → `q/index.php` (gate).
+  - `/api/track` → `api/track.php` (via `.htaccess`).
+  - `.htaccess` cuida de URL sem extensão, HTTPS/canonical, headers, cache e bloqueios
+    (`server.js`, `package.json`, `q/index.html`, `q/locked.html`, `README.md`, `.mjs`, `.tsx`,
+    `q/originkit`).
+- **Staging:** app Node (`server.js`, raiz `linktree/site`, `npm install` / `npm run build`,
+  envs `QN_ACTIVATION_END` e `QN_PREVIEW_KEY`). O `.htaccess` não é usado quando o Node atende.
 
 Localmente, da raiz do repositório:
 
 ```powershell
+# versão Node (mesma do staging)
 $env:QN_PREVIEW_KEY="teste"; npm start
 # http://localhost:3000/q
+
+# versão PHP, se tiver PHP instalado
+php -S localhost:8080 -t linktree/site
+# http://localhost:8080/q/
 ```
 
 O PWA (instalar na tela inicial) exige HTTPS. Em `localhost` o service worker também funciona.

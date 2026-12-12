@@ -2391,6 +2391,10 @@
       .mascot__figure { height: 88px; }
     }
 
+    @media (max-width: 480px) {
+      .mascot { display: none; }
+    }
+
     .nutcracker {
       display: block;
       height: 100%;
@@ -2872,12 +2876,21 @@
        ============================================================ */
     const sticky = document.querySelector(".sticky");
     const hero = document.querySelector(".hero");
+    const couponBtn = document.querySelector(".coupon__stub .btn");
     if (sticky && hero && "IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        ([entry]) => sticky.classList.toggle("is-on", !entry.isIntersecting),
+      let heroOut = false;
+      let couponIn = false;
+      const updateSticky = () => sticky.classList.toggle("is-on", heroOut && !couponIn);
+      new IntersectionObserver(
+        ([entry]) => { heroOut = !entry.isIntersecting; updateSticky(); },
         { threshold: 0.05 }
-      );
-      observer.observe(hero);
+      ).observe(hero);
+      if (couponBtn) {
+        new IntersectionObserver(
+          ([entry]) => { couponIn = entry.isIntersecting; updateSticky(); },
+          { threshold: 0.1 }
+        ).observe(couponBtn);
+      }
     }
 
     /* ============================================================

@@ -1162,10 +1162,13 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
 
   /* #retrato vira fluxo: foto, legenda e as três frases empilhadas */
   .portrait__stage {
+    height: auto;
+    overflow: visible;
     grid-template-rows: auto;
     align-content: start;
     padding-block: 2rem;
   }
+  .portrait { height: auto; }
   .portrait__plate {
     justify-self: center;
     width: min(78vw, 520px);
@@ -1198,7 +1201,7 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
     justify-content: center;
   }
   .portrait__panel::after { display: none; }
-  .portrait__panel p { opacity: 1 !important; max-width: 26ch; }
+  .portrait__panel p { opacity: 1 !important; max-width: 100%; }
   .portrait__plane { display: none; }
 
   /* no fecho escuro, o CTA é claro com texto escuro */

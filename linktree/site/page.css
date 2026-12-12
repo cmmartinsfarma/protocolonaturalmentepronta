@@ -146,7 +146,7 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
   gap: 1.5rem;
   padding: 1.35rem var(--sc-gutter);
 }
-.masthead__logo { width: clamp(132px, 14vw, 190px); height: auto; }
+.masthead__logo { width: clamp(150px, 16vw, 220px); height: auto; }
 .masthead__meta {
   margin: 0;
   max-width: 21rem;
@@ -1057,7 +1057,7 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
   .title-page__line { max-width: 34ch; margin: 1rem 0 1.2rem; }
   .title-page__foot { padding-bottom: 5rem; }
   .title-page__foot span:nth-child(2) { display: none; }
-  .masthead__logo { width: 128px; }
+  .masthead__logo { width: 150px; }
   .masthead__meta { font-size: 0.7rem; }
 
   .portrait__stage {
@@ -1267,8 +1267,7 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
 
 @media (max-width: 600px) {
   .masthead__meta { display: none; }
-  .masthead__brand { display: block; line-height: 0; }
-  .masthead__logo { width: 148px; height: auto; }
+  .masthead__logo { width: 170px; height: auto; }
 }
 
 @media (max-width: 480px) {

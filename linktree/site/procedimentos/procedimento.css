@@ -16,7 +16,7 @@
   padding: 1.2rem var(--sc-gutter);
   border-bottom: 1px solid var(--rule);
 }
-.proc__brand img { width: clamp(130px, 14vw, 180px); height: auto; display: block; }
+.proc__brand img { width: clamp(150px, 16vw, 220px); height: auto; display: block; }
 .proc__back {
   font-size: 0.7rem;
   font-weight: 600;

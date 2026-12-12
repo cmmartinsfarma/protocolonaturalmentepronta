@@ -18,18 +18,18 @@
 // ============================================================================
 window.VIDEOS = {
   frentes: [
-    { video: 'assets/video/pele.mp4',         poster: 'assets/video/pele.jpg',         pos: '56% 82%', zoom: 1, ratio: '367 / 346' },
-    { video: 'assets/video/harmonizacao.mp4', poster: 'assets/video/harmonizacao.jpg', pos: '66% 40%', zoom: 1, ratio: '367 / 346' },
-    { video: 'assets/video/laser.mp4',        poster: 'assets/video/laser.jpg',        pos: '42% 84%', zoom: 1, ratio: '367 / 346' },
-    { video: 'assets/video/protocolo.mp4',    poster: 'assets/video/protocolo.jpg',    pos: '50% 50%', zoom: 1, ratio: '367 / 346' }
+    { video: 'assets/video/pele.mp4',         videoMobile: 'assets/video/pele-mobile.mp4',         poster: 'assets/video/pele.webp',         pos: '56% 82%', zoom: 1, ratio: '367 / 346' },
+    { video: 'assets/video/harmonizacao.mp4', videoMobile: 'assets/video/harmonizacao-mobile.mp4', poster: 'assets/video/harmonizacao.webp', pos: '66% 40%', zoom: 1, ratio: '367 / 346' },
+    { video: 'assets/video/laser.mp4',        videoMobile: 'assets/video/laser-mobile.mp4',        poster: 'assets/video/laser.webp',        pos: '42% 84%', zoom: 1, ratio: '367 / 346' },
+    { video: 'assets/video/protocolo.mp4',    videoMobile: 'assets/video/protocolo-mobile.mp4',    poster: 'assets/video/protocolo.webp',    pos: '50% 50%', zoom: 1, ratio: '367 / 346' }
   ],
 
   // Etapas do plano em "O cuidado". Troque os vídeos quando tiver os cortes.
   metodo: [
-    { video: 'assets/video/recepcao.mp4',  poster: 'assets/video/recepcao.jpg',  label: 'Avaliação',           pos: '50% 40%', zoom: 1, ratio: '16 / 9' },
-    { video: 'assets/video/plano.mp4',     poster: 'assets/video/plano.jpg',     label: 'Plano individual',    pos: '50% 35%', zoom: 1, ratio: '16 / 9' },
-    { video: 'assets/video/marcacoes.mp4', poster: 'assets/video/marcacoes.jpg', label: 'Sessões acompanhadas', pos: '42% 28%', zoom: 1, ratio: '16 / 9' },
-    { video: 'assets/video/pele.mp4',      poster: 'assets/video/pele.jpg',      label: 'Manutenção',          pos: '56% 82%', zoom: 1, ratio: '16 / 9' }
+    { video: 'assets/video/recepcao.mp4',  videoMobile: 'assets/video/recepcao-mobile.mp4',  poster: 'assets/video/recepcao.webp',  label: 'Avaliação',           pos: '50% 40%', zoom: 1, ratio: '16 / 9' },
+    { video: 'assets/video/plano.mp4',     videoMobile: 'assets/video/plano-mobile.mp4',     poster: 'assets/video/plano.webp',     label: 'Plano individual',    pos: '50% 35%', zoom: 1, ratio: '16 / 9' },
+    { video: 'assets/video/marcacoes.mp4', videoMobile: 'assets/video/marcacoes-mobile.mp4', poster: 'assets/video/marcacoes.webp', label: 'Sessões acompanhadas', pos: '42% 28%', zoom: 1, ratio: '16 / 9' },
+    { video: 'assets/video/pele.mp4',      videoMobile: 'assets/video/pele-mobile.mp4',      poster: 'assets/video/pele.webp',      label: 'Manutenção',          pos: '56% 82%', zoom: 1, ratio: '16 / 9' }
   ],
 
   // Fotos de antes/depois da página de Harmonização.

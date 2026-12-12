@@ -337,6 +337,10 @@
       var pinned = device === 'scrub' || device === 'pin' || device === 'pan';
       var act = {
         el: el,
+        baseDevice: device,
+        mobileDevice: el.getAttribute('data-sc-act-mobile') || '',
+        baseSpan: parseFloat(el.getAttribute('data-sc-span')) || 0,
+        mobileSpan: parseFloat(el.getAttribute('data-sc-span-mobile')) || 0,
         device: device,
         pinned: pinned,
         span: parseFloat(el.getAttribute('data-sc-span')) || (pinned ? 1.5 : 0),
@@ -344,12 +348,14 @@
         clipTravel: pinned && el.getAttribute('data-sc-clip-map') === 'travel',
         p: 0, raw: 0, top: 0, height: 0, live: false,
         cues: [], parallax: [], reveals: [], counts: [],
-        video: null, seq: null, rail: null
+        video: null, seq: null, rail: null, railEl: null, stage: null, stageEl: null
       };
 
+      act.stageEl = el.querySelector('[data-sc-stage]') || el.querySelector('.sc-stage');
+      if (act.stageEl) act.stageEl.classList.add('sc-stage');
+
       if (pinned) {
-        act.stage = el.querySelector('[data-sc-stage]') || el.querySelector('.sc-stage');
-        if (act.stage) act.stage.classList.add('sc-stage');
+        act.stage = act.stageEl;
         el.classList.add('sc-act--pinned');
       }
 
@@ -369,8 +375,9 @@
       }
 
       // horizontal rail
-      act.rail = el.querySelector('[data-sc-pan]');
-      if (act.rail) act.railExtra = parseFloat(act.rail.getAttribute('data-sc-pan')) || 0;
+      act.railEl = el.querySelector('[data-sc-pan]');
+      if (act.railEl) act.railExtra = parseFloat(act.railEl.getAttribute('data-sc-pan')) || 0;
+      act.rail = act.railEl;
 
       // cues
       Array.prototype.forEach.call(el.querySelectorAll('[data-sc-cue]'), function (c) {
@@ -516,6 +523,7 @@
           el.classList.add('sc-in');
           var stagger = parseFloat(el.getAttribute('data-sc-stagger'));
           if (!isNaN(stagger)) {
+            if (smallMQ.matches) stagger = stagger * 0.5;
             Array.prototype.forEach.call(el.children, function (kid, i) {
               kid.style.transitionDelay = (i * stagger) + 'ms';
               kid.classList.add('sc-in');
@@ -523,7 +531,7 @@
           }
           io.unobserve(el);
         });
-      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
+      }, { rootMargin: '0px 0px 15% 0px', threshold: 0 });
       Array.prototype.forEach.call(root.querySelectorAll('[data-sc-in]'), function (el) { io.observe(el); });
     } else {
       Array.prototype.forEach.call(root.querySelectorAll('[data-sc-in]'), function (el) { el.classList.add('sc-in'); });
@@ -571,6 +579,25 @@
         els.forEach(run);
       }
     })();
+
+    // ---- responsive acts --------------------------------------------------
+    // O mesmo markup serve desktop e mobile: data-sc-act-mobile e
+    // data-sc-span-mobile trocam dispositivo e altura sem duplicar seções.
+    function applyResponsiveActs() {
+      var small = smallMQ.matches;
+      acts.forEach(function (a) {
+        a.device = (small && a.mobileDevice) ? a.mobileDevice : a.baseDevice;
+        a.pinned = a.device === 'scrub' || a.device === 'pin' || a.device === 'pan';
+        a.span = (small && a.mobileSpan) ? a.mobileSpan : (a.baseSpan || (a.pinned ? 1.5 : 0));
+        a.rail = a.device === 'pan' ? a.railEl : null;
+        a.stage = a.pinned ? a.stageEl : null;
+        a.el.classList.toggle('sc-act--pinned', a.pinned);
+        if (!a.pinned) a.el.style.height = '';
+        if (!a.rail && a.railEl) a.railEl.style.transform = '';
+        a.stageChecked = false;
+        a.live = false;
+      });
+    }
 
     // ---- layout -----------------------------------------------------------
     function layout() {
@@ -897,7 +924,7 @@
         if (a.video) { a.video.live = a.live; if (a.video.ready) a.video.target = a.vp; }
 
         // horizontal rail
-        if (a.rail) {
+        if (a.pinned && a.rail) {
           var over = a.rail.scrollWidth - vw;
           if (over > 0) {
             var extra = over * (a.railExtra || 0);
@@ -1221,6 +1248,14 @@
       layout();
     }, { passive: true });
 
+    var onSmallChange = function () {
+      if (scDead) return;
+      applyResponsiveActs();
+      layout();
+    };
+    if (smallMQ.addEventListener) smallMQ.addEventListener('change', onSmallChange);
+    else if (smallMQ.addListener) smallMQ.addListener(onSmallChange);
+
     if (document.fonts && document.fonts.ready) {
       // Line splitting measures line boxes, so it has to wait for the real face.
       document.fonts.ready.then(function () {
@@ -1230,6 +1265,7 @@
       });
     }
 
+    applyResponsiveActs();
     layout();
     initPointer();
     scTickFrame = requestAnimationFrame(tick);
@@ -1245,6 +1281,8 @@
         removeEventListener(scListeners[i][0], scListeners[i][1], scListeners[i][2]);
       }
       scListeners.length = 0;
+      if (smallMQ.removeEventListener) smallMQ.removeEventListener('change', onSmallChange);
+      else if (smallMQ.removeListener) smallMQ.removeListener(onSmallChange);
       if (scTickFrame) { cancelAnimationFrame(scTickFrame); scTickFrame = 0; }
       if (scPointerFrame) { cancelAnimationFrame(scPointerFrame); scPointerFrame = 0; }
       // Both observers, or every element they still watch stays reachable.

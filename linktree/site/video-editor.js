@@ -214,8 +214,10 @@
         var label = s.item.label ? (', label: ' + JSON.stringify(s.item.label)) : '';
         var wpart = s.item.w ? (', w: ' + Math.round(s.item.w)) : '';
         var hpart = s.item.h ? (', h: ' + Math.round(s.item.h)) : '';
-        out = '{ video: ' + JSON.stringify(s.item.video) + ', poster: ' + JSON.stringify(s.item.poster) +
-          label + ', pos: ' + JSON.stringify(s.item.pos) + ', zoom: ' + s.item.zoom + wpart + hpart + ' }';
+        var mpart = s.item.videoMobile ? (', videoMobile: ' + JSON.stringify(s.item.videoMobile)) : '';
+        var rpart = s.item.ratio ? (', ratio: ' + JSON.stringify(s.item.ratio)) : '';
+        out = '{ video: ' + JSON.stringify(s.item.video) + mpart + ', poster: ' + JSON.stringify(s.item.poster) +
+          label + rpart + ', pos: ' + JSON.stringify(s.item.pos) + ', zoom: ' + s.item.zoom + wpart + hpart + ' }';
       }
       navigator.clipboard.writeText(out).then(function () {
         copyBtn.textContent = 'Copiado!';

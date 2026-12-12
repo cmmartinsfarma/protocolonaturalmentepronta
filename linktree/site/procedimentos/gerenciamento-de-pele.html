@@ -26,7 +26,7 @@
     <p class="proc__lede">Acompanhamento clínico para a saúde da pele, com plano individual.</p>
 
     <figure class="proc__media">
-      <video src="../assets/video/pele.mp4" poster="../assets/video/pele.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <video poster="../assets/video/pele.webp" muted loop playsinline preload="none" data-src="../assets/video/pele.mp4" data-src-mobile="../assets/video/pele-mobile.mp4"></video>
     </figure>
 
     <div class="proc__grid">
@@ -61,9 +61,24 @@
   </footer>
 
   <script>
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('video').forEach(function (v) { v.pause(); v.removeAttribute('autoplay'); });
-    }
+    (function () {
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var saveData = !!(navigator.connection && navigator.connection.saveData);
+      if (reduce || saveData || !('IntersectionObserver' in window)) return;
+      var mobile = matchMedia('(max-width: 860px)');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) {
+            if (!v.getAttribute('src')) v.src = (mobile.matches && v.dataset.srcMobile) || v.dataset.src;
+            v.play().catch(function () {});
+          } else if (v.getAttribute('src')) {
+            v.pause();
+          }
+        });
+      }, { rootMargin: '200px 0px', threshold: 0.01 });
+      [].forEach.call(document.querySelectorAll('video[data-src]'), function (v) { io.observe(v); });
+    })();
   </script>
 </body>
 </html>

@@ -18,8 +18,9 @@
       if (zoom !== 1) {
         style += 'transform:scale(' + zoom + ');transform-origin:' + pos + ';';
       }
-      return '<video src="' + item.video + '" poster="' + item.poster +
-        '" autoplay muted loop playsinline preload="metadata" style="' + style + '"></video>';
+      var mobile = item.videoMobile ? ' data-src-mobile="' + item.videoMobile + '"' : '';
+      return '<video poster="' + item.poster + '" muted loop playsinline preload="none"' +
+        mobile + ' data-src="' + item.video + '" style="' + style + '"></video>';
     };
 
     var cards = document.querySelectorAll('.area__media[data-video]');
@@ -27,7 +28,7 @@
       var item = (cfg.frentes || [])[i];
       if (item) {
         slot.innerHTML = tag(item);
-        if (item.ratio) slot.style.aspectRatio = item.ratio;
+        if (item.ratio) slot.style.setProperty('--media-ratio', item.ratio);
         if (item.w) slot.style.width = item.w + 'px';
         if (item.h) slot.style.height = item.h + 'px';
         if (item.w) slot.style.marginInline = 'auto';
@@ -41,7 +42,7 @@
       var item = (cfg.metodo || [])[i];
       if (item) {
         slot.innerHTML = tag(item);
-        if (item.ratio) slot.style.aspectRatio = item.ratio;
+        if (item.ratio) slot.style.setProperty('--media-ratio', item.ratio);
         if (item.w) slot.style.width = item.w + 'px';
         if (item.h) slot.style.height = item.h + 'px';
         if (item.w) slot.style.marginInline = 'auto';
@@ -53,24 +54,76 @@
 
   mountVideos();
 
-  if (reduce) {
-    Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) {
-      v.pause();
-      v.removeAttribute('autoplay');
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var mobileMQ = window.matchMedia('(max-width: 860px)');
+  var lazyVideos = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
+
+  if (reduce || saveData) {
+    /* Só o poster: nenhum .mp4 é baixado. */
+    lazyVideos.forEach(function (v) {
+      v.removeAttribute('data-src');
+      v.removeAttribute('data-src-mobile');
     });
   } else if ('IntersectionObserver' in window) {
-    /* Todos os vídeos tocam ao entrar na tela e pausam ao sair. */
-    var allVideos = document.querySelectorAll('video');
-    if (allVideos.length) {
-      var videoIO = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          var v = entry.target;
-          if (entry.isIntersecting) v.play().catch(function () {});
-          else v.pause();
-        });
-      }, { threshold: 0.2 });
-      Array.prototype.forEach.call(allVideos, function (v) { videoIO.observe(v); });
-    }
+    /* O vídeo só é montado quando chega a ~200 px da viewport. */
+    var videoIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var v = entry.target;
+        if (entry.isIntersecting) {
+          if (!v.getAttribute('src')) {
+            v.src = (mobileMQ.matches && v.dataset.srcMobile) || v.dataset.src;
+          }
+          v.play().catch(function () {});
+        } else if (v.getAttribute('src')) {
+          v.pause();
+        }
+      });
+    }, { rootMargin: '200px 0px', threshold: 0.01 });
+    lazyVideos.forEach(function (v) { videoIO.observe(v); });
+  } else {
+    lazyVideos.forEach(function (v) {
+      v.src = (mobileMQ.matches && v.dataset.srcMobile) || v.dataset.src;
+      v.play().catch(function () {});
+    });
+  }
+
+  /* --------------------------------------------------- botão flutuante -- */
+
+  var waBtn = document.querySelector('.wa-float');
+  var heroSection = document.getElementById('abertura');
+  var contactSection = document.getElementById('contato');
+
+  if (waBtn && heroSection && contactSection && 'IntersectionObserver' in window) {
+    var heroOut = false;
+    var contactIn = false;
+    var updateWa = function () {
+      var show = heroOut && !contactIn;
+      waBtn.hidden = !show;
+      waBtn.setAttribute('aria-hidden', show ? 'false' : 'true');
+      waBtn.tabIndex = show ? 0 : -1;
+    };
+    new IntersectionObserver(function (entries) {
+      heroOut = !entries[0].isIntersecting;
+      updateWa();
+    }, { threshold: 0.15 }).observe(heroSection);
+    new IntersectionObserver(function (entries) {
+      contactIn = entries[0].isIntersecting;
+      updateWa();
+    }, { threshold: 0.15 }).observe(contactSection);
+
+    var track = function (event) {
+      var body = JSON.stringify({
+        event: event,
+        path: location.pathname,
+        os: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios'
+          : /Android/.test(navigator.userAgent) ? 'android' : 'other'
+      });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/track', body)) return;
+      } catch (_) { }
+      fetch('/api/track', { method: 'POST', body: body, keepalive: true }).catch(function () { });
+    };
+    waBtn.addEventListener('click', function () { track('whatsapp_float_click'); });
   }
 
   /* ---------------------------------------------------------- o retrato --

@@ -27,7 +27,7 @@
     <p class="proc__lede">Procedimentos que respeitam a sua expressão, a sua anatomia e o seu tempo.</p>
 
     <figure class="proc__media">
-      <video src="../assets/video/harmonizacao.mp4" poster="../assets/video/harmonizacao.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <video poster="../assets/video/harmonizacao.webp" muted loop playsinline preload="none" data-src="../assets/video/harmonizacao.mp4" data-src-mobile="../assets/video/harmonizacao-mobile.mp4"></video>
     </figure>
 
     <div class="proc__grid">
@@ -58,7 +58,7 @@
       <div class="res__grid">
         <figure class="res__card">
           <div class="res__media">
-            <video src="../assets/video/resultado-labio.mp4" poster="../assets/video/resultado-labio.jpg" autoplay muted loop playsinline preload="metadata"></video>
+            <video poster="../assets/video/resultado-labio.webp" muted loop playsinline preload="none" data-src="../assets/video/resultado-labio.mp4" data-src-mobile="../assets/video/resultado-labio-mobile.mp4"></video>
             <span class="res__badge">Vídeo</span>
           </div>
           <figcaption>Preenchimento labial · vídeo</figcaption>
@@ -89,7 +89,7 @@
       <div class="res__grid">
         <figure class="res__card">
           <div class="res__media">
-            <video src="../assets/video/resultado-fullface.mp4" poster="../assets/video/resultado-fullface.jpg" autoplay muted loop playsinline preload="metadata"></video>
+            <video poster="../assets/video/resultado-fullface.webp" muted loop playsinline preload="none" data-src="../assets/video/resultado-fullface.mp4" data-src-mobile="../assets/video/resultado-fullface-mobile.mp4"></video>
             <span class="res__badge">Vídeo</span>
           </div>
           <figcaption>Harmonização full face · vídeo</figcaption>
@@ -123,9 +123,24 @@
   </footer>
 
   <script>
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('video').forEach(function (v) { v.pause(); v.removeAttribute('autoplay'); });
-    }
+    (function () {
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var saveData = !!(navigator.connection && navigator.connection.saveData);
+      if (reduce || saveData || !('IntersectionObserver' in window)) return;
+      var mobile = matchMedia('(max-width: 860px)');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) {
+            if (!v.getAttribute('src')) v.src = (mobile.matches && v.dataset.srcMobile) || v.dataset.src;
+            v.play().catch(function () {});
+          } else if (v.getAttribute('src')) {
+            v.pause();
+          }
+        });
+      }, { rootMargin: '200px 0px', threshold: 0.01 });
+      [].forEach.call(document.querySelectorAll('video[data-src]'), function (v) { io.observe(v); });
+    })();
   </script>
   <script src="../videos.js"></script>
   <script src="../resultados.js"></script>

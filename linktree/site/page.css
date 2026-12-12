@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  --sc-gutter: clamp(max(20px, env(safe-area-inset-left), env(safe-area-inset-right)), 5vw, 5.5rem);
   --sc-canvas: #F1F2F0;
   --sc-surface: #E8E6E1;
   --sc-ink: #1F1B18;
@@ -201,6 +202,19 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 .title-page__name span { display: block; }
 .title-page__name span:last-child { margin-left: 13.5%; }
 
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.title-page__name {
+  animation: hero-rise 480ms var(--sc-ease-out, cubic-bezier(.2,.7,.2,1)) both;
+}
+.title-page__arch,
+.title-page__aside {
+  opacity: 1;
+  animation: none;
+}
+
 .title-page__aside {
   grid-column: 10 / 13;
   position: relative;
@@ -354,7 +368,11 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
   line-height: 1.02;
   letter-spacing: -0.02em;
   color: var(--sc-ink);
+  will-change: opacity;
 }
+.panel--1 p { opacity: clamp(0, calc(1 - var(--r1, 0) * 2.1), 1); }
+.panel--2 p { opacity: clamp(0, calc(1 - var(--r2, 0) * 2.1), 1); }
+.panel--3 p { opacity: clamp(0, calc(1 - var(--r3, 0) * 2.1), 1); }
 .panel--1 { background: var(--paper); z-index: 4; }
 .panel--2 { background: var(--paper-2); z-index: 3; }
 .panel--3 { background: var(--paper-3); z-index: 2; }
@@ -535,7 +553,7 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 }
 .method__media {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--media-ratio, 16 / 9);
   overflow: hidden;
   border-radius: var(--sc-r-md);
   background: var(--paper-2);
@@ -648,7 +666,7 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 }
 .area__media {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--media-ratio, 16 / 9);
   overflow: hidden;
   border-radius: var(--sc-r-md);
   margin-bottom: 1.5rem;
@@ -670,13 +688,14 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 .area h3 {
   margin: 0;
   font-family: var(--sc-font-display);
-  font-size: clamp(2.2rem, 4.2vw, 4rem);
+  font-size: clamp(2rem, 2.9vw, 3rem);
   font-weight: 500;
   line-height: 0.94;
   letter-spacing: -0.03em;
   color: var(--sc-ink);
   max-width: 14ch;
   overflow-wrap: break-word;
+  hyphens: manual;
 }
 .area p:last-of-type {
   margin: 1.4rem 0 0;
@@ -699,6 +718,27 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 }
 .area:hover .area__more {
   color: var(--sc-accent);
+}
+
+/* progresso do pan (apenas desktop) */
+.areas__progress {
+  position: absolute;
+  left: var(--sc-gutter);
+  right: var(--sc-gutter);
+  bottom: 1.5rem;
+  pointer-events: none;
+}
+.areas__progress-track {
+  display: block;
+  height: 1px;
+  background: color-mix(in oklab, var(--sc-ink) 22%, transparent);
+}
+.areas__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--sc-ink);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--sc-p, 0));
 }
 
 .areas__end {
@@ -939,6 +979,38 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
 }
 .close__meta strong { color: var(--sc-ink); font-weight: 600; }
 
+/* ------------------------------------------------------- botão flutuante -- */
+
+.wa-float {
+  position: fixed;
+  z-index: 50;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.75rem 1.15rem;
+  border-radius: 999px;
+  background: var(--sc-accent);
+  color: var(--sc-accent-ink);
+  font-family: var(--sc-font-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 18px 40px -18px rgba(54, 31, 27, 0.55);
+  transition: opacity 220ms var(--sc-ease-out), transform 220ms var(--sc-ease-out);
+}
+.wa-float[hidden] {
+  display: inline-flex;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.wa-float svg { flex: none; }
+
 /* ------------------------------------------------------------- responsive -- */
 
 @media (max-width: 1100px) {
@@ -976,7 +1048,7 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
   .title-page__foot { padding-bottom: 5rem; }
   .title-page__foot span:nth-child(2) { display: none; }
   .masthead__logo { width: 128px; }
-  .masthead__meta { font-size: 0.7rem; max-width: 11rem; }
+  .masthead__meta { font-size: 0.7rem; }
 
   .portrait__stage {
     grid-template-columns: 1fr;
@@ -1046,6 +1118,53 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
   .close__insta { margin-left: 0; display: block; width: fit-content; }
 }
 
+@media (max-width: 860px) {
+  /* As frentes deixam de ser um pan horizontal e viram lista vertical */
+  .areas { height: auto; }
+  .areas__stage {
+    position: static;
+    height: auto;
+    display: block;
+    overflow: visible;
+    padding: 3.5rem 0;
+  }
+  .areas__rail {
+    width: auto;
+    min-height: 0;
+    transform: none !important;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .areas__intro,
+  .area,
+  .areas__end {
+    width: auto;
+    padding: 0;
+    border-left: 0;
+  }
+  .area + .area,
+  .areas__end {
+    border-top: 1px solid color-mix(in oklab, var(--sc-ink) 22%, transparent);
+    padding-top: 2rem;
+  }
+  .area__media { aspect-ratio: 4 / 3; }
+  .areas__progress { display: none; }
+
+  /* #retrato centralizado, sem a 2ª linha esticada por 1fr */
+  .portrait__stage {
+    grid-template-rows: auto auto;
+    align-content: center;
+    padding-block: 2rem;
+  }
+
+  .title-page__foot { padding-bottom: 1.8rem; }
+  .close { padding-bottom: 4.5rem; }
+}
+
+@media (max-width: 600px) {
+  .masthead__meta { display: none; }
+}
+
 @media (max-width: 480px) {
   .title-page__name { font-size: clamp(3.7rem, 17vw, 5rem); }
   .title-page__crf { font-size: 1.2rem; }
@@ -1057,11 +1176,20 @@ body.is-scrolled .folio { opacity: 1; visibility: visible; pointer-events: auto;
   .area h3 { font-size: 2rem; }
   .place h3 { font-size: 1.75rem; }
   .close__title { font-size: 2.6rem; }
+  .wa-float {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+  .wa-float span { display: none; }
 }
 
 /* ------------------------------------------------------------ reduced motion -- */
 
 @media (prefers-reduced-motion: reduce) {
+  .title-page__name { animation: none; }
+  .areas__progress { display: none; }
   .portrait { height: auto !important; }
   .portrait__stage {
     position: relative;

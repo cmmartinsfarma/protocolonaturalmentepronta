@@ -362,6 +362,50 @@
       transform: translateY(-1px);
     }
 
+    /* CTA do hero: convite em veludo com moldura dourada */
+    .btn--hero {
+      position: relative;
+      min-height: 56px;
+      padding: 0 30px;
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #7C2029 0%, #5C101C 58%, #4C0D16 100%);
+      box-shadow:
+        0 24px 44px -24px rgba(76, 13, 22, .8),
+        inset 0 1px 0 rgba(255, 248, 243, .1);
+      letter-spacing: .13em;
+    }
+
+    .btn--hero::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(210, 174, 108, .55);
+      pointer-events: none;
+    }
+
+    .btn--hero .btn__arrow {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(210, 174, 108, .65);
+      border-radius: 50%;
+      font-size: .82rem;
+      line-height: 1;
+      transition: transform .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .btn--hero:hover {
+      border-color: #D2AE6C;
+      background: linear-gradient(180deg, #8A2531 0%, #6A1A23 58%, #5C101C 100%);
+      transform: translateY(-2px);
+    }
+
+    .btn--hero:hover .btn__arrow {
+      border-color: #D2AE6C;
+      transform: translateX(2px);
+    }
+
     .btn--ghost {
       background: transparent;
       border-color: var(--line-strong);
@@ -2669,8 +2713,8 @@
             <strong>um presente pra você</strong>!
           </p>
           <div class="actions">
-            <a class="btn btn--primary" href="#presente">
-              Ver o presente <span aria-hidden="true">→</span>
+            <a class="btn btn--primary btn--hero" href="#presente">
+              Ver o presente <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </div>

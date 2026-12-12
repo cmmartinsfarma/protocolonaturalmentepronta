@@ -1195,9 +1195,10 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
     margin-top: 0.6rem;
     border: 1px solid var(--rule);
     box-shadow: none;
+    justify-content: center;
   }
   .portrait__panel::after { display: none; }
-  .portrait__panel p { opacity: 1 !important; }
+  .portrait__panel p { opacity: 1 !important; max-width: 26ch; }
   .portrait__plane { display: none; }
 
   /* no fecho escuro, o CTA é claro com texto escuro */

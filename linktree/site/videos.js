@@ -39,7 +39,7 @@ window.VIDEOS = {
     { id: 'labio-depois-1', src: 'assets/resultados/labio-depois-1.webp', label: 'Labial 1 · depois', pos: '50% 50%', zoom: 1 },
     { id: 'labio-antes-2',  src: 'assets/resultados/labio-antes-2.webp',  label: 'Labial 2 · antes',  pos: '50% 50%', zoom: 1 },
     { id: 'labio-depois-2', src: 'assets/resultados/labio-depois-2.webp', label: 'Labial 2 · depois', pos: '50% 50%', zoom: 1 },
-    { id: 'botox-antes',    src: 'assets/resultados/botox-antes.webp',    label: 'Botox · antes',     pos: '50% 50%', zoom: 1 },
-    { id: 'botox-depois',   src: 'assets/resultados/botox-depois.webp',   label: 'Botox · depois',    pos: '50% 50%', zoom: 1 }
+    { id: 'botox-antes',    src: 'assets/resultados/botox-antes.webp',    label: 'Toxina botulínica · antes',     pos: '50% 50%', zoom: 1 },
+    { id: 'botox-depois',   src: 'assets/resultados/botox-depois.webp',   label: 'Toxina botulínica · depois',    pos: '50% 50%', zoom: 1 }
   ]
 };

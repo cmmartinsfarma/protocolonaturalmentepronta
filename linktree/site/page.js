@@ -228,6 +228,7 @@
       if (active) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
+    document.body.classList.toggle('has-pan', id === 'frentes');
   }
 
   if ('IntersectionObserver' in window && sections.length) {

@@ -341,7 +341,6 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
 .portrait__panel {
   position: absolute;
   inset: 0;
-  top: 42%;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -383,9 +382,9 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
 .panel--2 { background: var(--paper-2); z-index: 3; }
 .panel--3 { background: var(--paper-3); z-index: 2; }
 
-.panel--1 { transform: translate3d(calc(var(--r1, 0) * -2%), calc(var(--r1, 0) * -175%), 0) rotate(calc(var(--r1, 0) * -1.2deg)); }
-.panel--2 { transform: translate3d(calc(var(--r2, 0) * -2%), calc(var(--r2, 0) * -175%), 0) rotate(calc(var(--r2, 0) * -0.9deg)); }
-.panel--3 { transform: translate3d(calc(var(--r3, 0) * -2%), calc(var(--r3, 0) * -175%), 0) rotate(calc(var(--r3, 0) * -0.6deg)); }
+.panel--1 { transform: translate3d(calc(var(--r1, 0) * -2%), calc(var(--r1, 0) * -112%), 0) rotate(calc(var(--r1, 0) * -1.2deg)); }
+.panel--2 { transform: translate3d(calc(var(--r2, 0) * -2%), calc(var(--r2, 0) * -112%), 0) rotate(calc(var(--r2, 0) * -0.9deg)); }
+.panel--3 { transform: translate3d(calc(var(--r3, 0) * -2%), calc(var(--r3, 0) * -112%), 0) rotate(calc(var(--r3, 0) * -0.6deg)); }
 
 /* ------------------------------------------------------------ profissional -- */
 
@@ -929,12 +928,17 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
   line-height: 1.05;
   color: var(--sc-ink);
 }
-.close__places-cities span {
+.close__places-cities .city > span {
   font-family: var(--sc-font-text);
   font-size: 0.62em;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sc-ink-soft);
+}
+@media (max-width: 600px) {
+  .close__places-cities .city { display: block; }
+  .close__places-cities .sep { display: none; }
+  .close__places-cities { line-height: 1.25; }
 }
 .close__places-note {
   margin: 0;
@@ -1164,7 +1168,7 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
   }
   .portrait__plate {
     justify-self: center;
-    width: min(78vw, 360px);
+    width: min(78vw, 520px);
     height: auto;
     overflow: visible;
     border: 0;
@@ -1194,6 +1198,20 @@ body.has-pan .folio { opacity: 0; visibility: hidden; pointer-events: none; }
   }
   .portrait__panel::after { display: none; }
   .portrait__panel p { opacity: 1 !important; }
+  .portrait__plane { display: none; }
+
+  /* no fecho escuro, o CTA é claro com texto escuro */
+  .close .link-cta {
+    background: var(--dark-ink);
+    border-color: var(--dark-ink);
+    color: var(--dark);
+  }
+  .close .link-cta:hover,
+  .close .link-cta:focus-visible {
+    background: var(--cream, #fff);
+    border-color: var(--cream, #fff);
+    color: var(--dark);
+  }
 
   /* CTA com área de toque de 48 px */
   .link-cta {
